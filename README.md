@@ -3,14 +3,7 @@ How to install and run the script
 
 Update your environment on Linux:
 
-`sudo apt-get install libxml2-dev git-all`
-
-`sudo perl -MCPAN -e shell`
-
-`install XML::LibXML`
-
-`exit`
-
+`sudo apt install libxml-libxml-perl git`
 
 Update your environment on Windows:
 

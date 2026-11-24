@@ -247,6 +247,12 @@ sub changeP3PSettings() {
 	$upVal{'PRIMER_MIN_RIGHT_THREE_PRIME_DISTANCE'} = '3';
 	$upVal{'PRIMER_PAIR_MAX_TEMPLATE_MISPRIMING'} = '24.00';
 	$upVal{'PRIMER_PAIR_MAX_TEMPLATE_MISPRIMING_TH'} = '47.00';
+	# Primer3 has no default for these ("not set"), but Primer3Plus
+	# sends every PRIMER_ tag, so it needs a value:
+	$upVal{'PRIMER_OPT_GC_PERCENT'} = '50.0';
+	$upVal{'PRIMER_INTERNAL_OPT_GC_PERCENT'} = '50.0';
+	$upVal{'PRIMER_PRODUCT_OPT_SIZE'} = '0';
+	$upVal{'PRIMER_PRODUCT_OPT_TM'} = '0.0';
 
 	print "Replace default values for P3P:\nUpdate in textblocks differencePrimer3vsPrimer3Plus\n";
 	my $p3_Vals = "Primer3 Values:\n";

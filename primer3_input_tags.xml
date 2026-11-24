@@ -100,7 +100,7 @@ The entire sequence MUST be all on a single line.
 		<oldTagName>INCLUDED_REGION</oldTagName>
 		<version>3.0</version>
 	</oldTag>
-	<dataType>interval list</dataType>
+	<dataType>interval</dataType>
 	<default>empty</default>
 	<description>
 <![CDATA[<p>A sub-region of the given sequence in which to pick primers.  For
@@ -314,8 +314,14 @@ of <p3t>SEQUENCE_TEMPLATE</p3t>.</p>]]>
 	<default>empty</default>
 	<description>
 <![CDATA[<p>The sequence of an internal oligo to check and around which to
-design left and right primers.  Must be a substring of 
-<p3t>SEQUENCE_TEMPLATE</p3t>.</p>]]>
+design left and right primers.  Must be a substring of
+<p3t>SEQUENCE_TEMPLATE</p3t>. If
+<p3t>PRIMER_INTERNAL_REV_COMP_G_RICH</p3t>=1, the reverse complement of
+a substring is also accepted, so that an oligo printed with
+<p3t>PRIMER_INTERNAL_4_REVERSE_COMPLEMENTED</p3t>=1 can be checked
+again. The oligo is always reported as it was given; if it was given
+as the reverse complement,
+<p3t>PRIMER_INTERNAL_4_REVERSE_COMPLEMENTED</p3t>=1 is printed.</p>]]>
 	</description>
 </tag>
 <tag>
@@ -353,15 +359,15 @@ portion of the oligo that binds to the template.<br />
 <br />
 The following elements include SEQUENCE_OVERHANG_LEFT:
 <p3t>PRIMER_LEFT_4_SELF_ANY</p3t>, <p3t>PRIMER_LEFT_4_SELF_ANY_TH</p3t>,
-<p3t>PRIMER_LEFT_4_SELF_ANY_STUCT</p3t>,
+<p3t>PRIMER_LEFT_4_SELF_ANY_STRUCT</p3t>,
 <p3t>PRIMER_LEFT_4_SELF_END</p3t>, <p3t>PRIMER_LEFT_4_SELF_END_TH</p3t>,
-<p3t>PRIMER_LEFT_4_SELF_END_STUCT</p3t>,
+<p3t>PRIMER_LEFT_4_SELF_END_STRUCT</p3t>,
 <p3t>PRIMER_LEFT_4_HAIRPIN_TH</p3t>,
-<p3t>PRIMER_LEFT_4_HAIRPIN_STUCT</p3t>,
+<p3t>PRIMER_LEFT_4_HAIRPIN_STRUCT</p3t>,
 <p3t>PRIMER_PAIR_4_COMPL_ANY</p3t>, <p3t>PRIMER_PAIR_4_COMPL_ANY_TH</p3t>,
-<p3t>PRIMER_PAIR_4_COMPL_ANY_STUCT</p3t>,
+<p3t>PRIMER_PAIR_4_COMPL_ANY_STRUCT</p3t>,
 <p3t>PRIMER_PAIR_4_COMPL_END</p3t>, <p3t>PRIMER_PAIR_4_COMPL_END_TH</p3t>,
-<p3t>PRIMER_PAIR_4_COMPL_END_STUCT</p3t>,
+<p3t>PRIMER_PAIR_4_COMPL_END_STRUCT</p3t>,
 <p3t>PRIMER_PAIR_4_PRODUCT_SIZE</p3t>.</p>]]>
 	</description>
 </tag>
@@ -404,8 +410,9 @@ than or equal to -10^6 indicates that Primer3 should ignore this
 parameter.<br />
 <br />
 Primer3 selects the position of the right primer by scanning
-right from the left primer for a stop codon.  Ideally the right
-primer will end at or after the stop codon.</p>]]>
+right from the left primer for a stop codon.  Ideally the 5' end of
+the right primer is the last base of the stop codon or lies to the
+right of it.</p>]]>
 	</description>
 </tag>
 <tag>
@@ -656,28 +663,6 @@ pick a right primer.</p>]]>
 	</description>
 </tag>
 
-<tag>
-    <tagName>PRIMER_INTERNAL_REV_COMP_G_RICH</tagName>
-    <dataType>int</dataType>
-    <default>0</default>
-    <description>
-<![CDATA[<p>More Cs are preferred over Gs in probes. Setting
-PRIMER_INTERNAL_REV_COMP_G_RICH=1 will reverse complement the internal
-oligo if more Gs then Cs are in the sequence. An additional output
-tag PRIMER_INTERNAL_0_REVERSE_COMPLEMENTED=1 will only be present with
-these internal oligos.</p>]]>
-    </description>
-</tag>
-<tag>
-    <tagName>PRIMER_INTERNAL_NO_5_PRIME_G</tagName>
-    <dataType>int</dataType>
-    <default>0</default>
-    <description>
-<![CDATA[<p>Probes can be quenched if a G is on the 5' end. Setting
-PRIMER_INTERNAL_NO_5_PRIME_G=1 will force Primer3 to pick only internal
-oligos with no 5' G.</p>]]>
-    </description>
-</tag>
 
 <tag>
     <tagName>PRIMER_NUM_RETURN</tagName>
@@ -707,7 +692,7 @@ See details in <p3t>SEQUENCE_OVERLAP_JUNCTION_LIST</p3t>.
 <tag>
     <tagName>PRIMER_INTERNAL_MIN_3_PRIME_OVERLAP_OF_JUNCTION</tagName>
     <dataType>int</dataType>
-    <default>4</default>
+    <default>3</default>
     <description>
 <![CDATA[<p>The 3' end of the middle oligo / probe must
 overlap one of the junctions in <p3t>SEQUENCE_INTERNAL_OVERLAP_JUNCTION_LIST</p3t> by this amount.
@@ -731,7 +716,7 @@ See details in <p3t>SEQUENCE_OVERLAP_JUNCTION_LIST</p3t>.
 <tag>
     <tagName>PRIMER_INTERNAL_MIN_5_PRIME_OVERLAP_OF_JUNCTION</tagName>
     <dataType>int</dataType>
-    <default>7</default>
+    <default>3</default>
     <description>
 <![CDATA[<p>The 5' end of the middle oligo / probe must
 overlap one of the junctions in <p3t>SEQUENCE_INTERNAL_OVERLAP_JUNCTION_LIST</p3t> by this amount.
@@ -828,19 +813,17 @@ flourochromes.
 	<dataType>ambiguous nucleotide sequence</dataType>
 	<default>empty</default>
 	<description>
-<![CDATA[<p>Discards all primers which do not match this match sequence at the 3' end. Similar 
-parameter to <p3t>PRIMER_MUST_MATCH_FIVE_PRIME</p3t>, but limits the 3' end. 
+<![CDATA[<p>Discards all primers which do not match this match sequence at the 3' end. Similar
+parameter to <p3t>PRIMER_MUST_MATCH_FIVE_PRIME</p3t>, but limits the 3' end.
 (New in v. 2.3.6, added by A. Untergasser.)<br />
 <br />
 The match sequence must be 5 nucletides long and can contain the following letters:</p>
 <pre>
     N   Any nucleotide
-
     A   Adenine
     G   Guanine
     C   Cytosine
     T   Thymine
-
     R   Purine (A or G)
     Y   Pyrimidine (C or T)
     W   Weak (A or T)
@@ -853,25 +836,21 @@ The match sequence must be 5 nucletides long and can contain the following lette
     V   Not T (A or G or C)
 </pre>
 <p>Any primer which will not match the entire match sequence at the 3' end will
-be discarded and not evaluated. Setting strict requirements here will result 
-in low quality primers due to the high numbers of primers discarded at this 
+be discarded and not evaluated. Setting strict requirements here will result
+in low quality primers due to the high numbers of primers discarded at this
 step.<br />
 <br />
 <strong>Example 1:</strong><br />
-PRIMER_MUST_MATCH_FIVE_PRIME=nnnga<br /><br />
+PRIMER_MUST_MATCH_THREE_PRIME=nnnga<br /><br />
 Could result in the following matching:</p>
 <pre>
     tgcatgattggatacgtttga
                     |||||
                     nnnga
-
  -> This primer would be used.
-
-
     attcgattctccccggtatc
                    |||
                    nnnga
-
  -> This primer would be discarded.
 </pre>]]>
 	</description>
@@ -902,17 +881,17 @@ product.  For example, if one wants PCR products to be between
 100 to 150 bases (inclusive) then one would set this parameter to
 <a class="p3_prop"><i>100-150</i></a>.  If one desires PCR products in either the range from
 100 to 150 bases or in the range from 200 to 250 bases then one
-would set this parameter to <a class="p3_prop"><i>100-150 200-250</i></a>.<br />
+would set this parameter to <a class="p3_prop"><i>100-150 200-250</i></a>.
+No value may be larger than 100000; larger values are a fatal error.<br />
 <br />
 Primer3 favors product-size ranges to the left side of the parameter string.
 Primer3 will return legal primers pairs in the first range
 regardless the value of the objective function for pairs in subsequent ranges.
-
 Only if there are an insufficient number of primers in the first
 range will Primer3 return primers in a subsequent range.<br />
 <br />
 For those with primarily a computational background,
-the PCR product size is the size (in base pairs) 
+the PCR product size is the size (in base pairs)
 of the DNA fragment that would be produced by the
 PCR reaction on the given sequence template.  This
 would, of course, include the primers themselves.<br />
@@ -926,15 +905,19 @@ PRIMER_PRODUCT_SIZE_RANGE or
 <tag>
 	<tagName>PRIMER_PRODUCT_OPT_SIZE</tagName>
 	<dataType>int</dataType>
-	<default>0</default>
+	<default>not set</default>
 	<description>
-<![CDATA[<p>The optimum size for the PCR product.  0 indicates that there is
-no optimum product size.  This parameter influences primer pair 
+<![CDATA[<p>The optimum size for the PCR product.  By default there is
+no optimum product size; the value 0 has no special meaning.
+This parameter influences primer pair
 selection only if <p3t>PRIMER_PAIR_WT_PRODUCT_SIZE_GT</p3t> or
-<p3t>PRIMER_PAIR_WT_PRODUCT_SIZE_LT</p3t> is non-0.<br />
-
-A non-0 value for this parameter will likely increase calculation time, so set this only if 
+<p3t>PRIMER_PAIR_WT_PRODUCT_SIZE_LT</p3t> is non-0.
+It must be set if one of these weights is non-0; otherwise Primer3
+stops with an error.<br />
+Using an optimum product size will likely increase calculation time, so set this only if
 a product size near a specific value is truly important.<br />
+<br />
+The value may be at most 100000; larger values are a fatal error.<br />
 <br />
 The length of <p3t>SEQUENCE_OVERHANG_LEFT</p3t> and <p3t>SEQUENCE_OVERHANG_RIGHT</p3t> do
 not add to the binding product size of
@@ -1012,7 +995,7 @@ pick primers close to this length.</p>]]>
 	<default>27</default>
 	<description>
 <![CDATA[<p>Maximum acceptable length (in bases) of a primer.  Currently this
-parameter cannot be larger than 35.  This limit is governed by
+parameter cannot be larger than 36.  This limit is governed by
 maximum oligo size for which Primer3's melting-temperature is
 valid.</p>]]>
 	</description>
@@ -1066,7 +1049,7 @@ valid.</p>]]>
 	<dataType>float</dataType>
 	<default>1.0</default>
 	<description>
-<![CDATA[<p>Equivalent parameter of <p3t>PRIMER_INTERNAL_WT_SIZE_GT</p3t> for the internal oligo.</p>]]>
+<![CDATA[<p>Equivalent parameter of <p3t>PRIMER_WT_SIZE_GT</p3t> for the internal oligo.</p>]]>
 	</description>
 </tag>
 
@@ -1094,10 +1077,12 @@ valid.</p>]]>
 <tag>
 	<tagName>PRIMER_OPT_GC_PERCENT</tagName>
 	<dataType>float</dataType>
-	<default>50.0</default>
+	<default>not set</default>
 	<description>
 <![CDATA[<p>Optimum GC percent.  This parameter influences primer selection only if
-<p3t>PRIMER_WT_GC_PERCENT_GT</p3t> or <p3t>PRIMER_WT_GC_PERCENT_LT</p3t> are non-0.</p>]]>
+<p3t>PRIMER_WT_GC_PERCENT_GT</p3t> or <p3t>PRIMER_WT_GC_PERCENT_LT</p3t> are non-0.
+It has no default value and must be set if one of these weights is non-0;
+otherwise Primer3 stops with an error.</p>]]>
 	</description>
 </tag>
 <tag>
@@ -1107,7 +1092,7 @@ valid.</p>]]>
 		<version>3.0</version>
 	</oldTag>
 	<dataType>float</dataType>
-	<default>50.0</default>
+	<default>not set</default>
 	<description>
 <![CDATA[<p>Equivalent parameter of <p3t>PRIMER_OPT_GC_PERCENT</p3t> for the internal oligo.</p>]]>
 	</description>
@@ -1196,6 +1181,40 @@ effect on the internal oligo if one is requested.)</p>]]>
 bases of a left or right primer.</p>]]>
     </description>
 </tag>
+<tag>
+    <tagName>PRIMER_INTERNAL_REV_COMP_G_RICH</tagName>
+    <dataType>boolean</dataType>
+    <default>0</default>
+    <description>
+<![CDATA[<p>More Cs than Gs are preferred in hybridization probes. If the
+associated value = 1, Primer3 reports an internal oligo that contains
+more Gs than Cs as its reverse complement:
+<p3t>PRIMER_INTERNAL_4_SEQUENCE</p3t> then holds the reverse complement
+of the template strand and the additional output tag
+<p3t>PRIMER_INTERNAL_4_REVERSE_COMPLEMENTED</p3t>=1 is printed for this
+oligo. <p3t>PRIMER_INTERNAL_4</p3t> does not change; it still gives the
+leftmost base of the oligo on the template and its length.
+Checks that depend on the direction of the oligo use the oligo as it
+is printed: <p3t>PRIMER_INTERNAL_MUST_MATCH_FIVE_PRIME</p3t>,
+<p3t>PRIMER_INTERNAL_MUST_MATCH_THREE_PRIME</p3t>, the 3' end in
+<p3t>PRIMER_LOWERCASE_MASKING</p3t>,
+<p3t>PRIMER_INTERNAL_MAX_SELF_END</p3t> and
+<p3t>PRIMER_INTERNAL_MAX_HAIRPIN_TH</p3t>.
+An oligo given in <p3t>SEQUENCE_INTERNAL_OLIGO</p3t> is not reversed
+by this rule; it is reported as it was given.</p>]]>
+    </description>
+</tag>
+<tag>
+    <tagName>PRIMER_INTERNAL_NO_5_PRIME_G</tagName>
+    <dataType>boolean</dataType>
+    <default>0</default>
+    <description>
+<![CDATA[<p>A G at the 5' end of a probe can quench the reporter dye. If the
+associated value = 1, Primer3 picks only internal oligos without a G
+at the 5' end. If <p3t>PRIMER_INTERNAL_REV_COMP_G_RICH</p3t>=1, the 5' end
+of the oligo as it is printed is tested.</p>]]>
+    </description>
+</tag>
 
 
 <tag>
@@ -1214,9 +1233,10 @@ oligo.</p>]]>
 		<version>3.0</version>
 	</oldTag>
 	<dataType>float</dataType>
-	<default>57.0</default>
+	<default>63.0</default>
 	<description>
-<![CDATA[<p>Equivalent parameter of <p3t>PRIMER_MIN_TM</p3t> for the internal oligo.</p>]]>
+<![CDATA[<p>Equivalent parameter of <p3t>PRIMER_MIN_TM</p3t> for the internal oligo.
+With --default_version=1 the default is 57.0.</p>]]>
 	</description>
 </tag>
 <tag>
@@ -1238,9 +1258,13 @@ information.</p>]]>
 		<version>3.0</version>
 	</oldTag>
 	<dataType>float</dataType>
-	<default>60.0</default>
+	<default>66.0</default>
 	<description>
-<![CDATA[<p>Equivalent parameter of <p3t>PRIMER_OPT_TM</p3t> for the internal oligo.</p>]]>
+<![CDATA[<p>Equivalent parameter of <p3t>PRIMER_OPT_TM</p3t> for the internal oligo.
+With --default_version=1 the default is 60.0. The default Tm window of
+the internal oligo (63.0 to 69.0) lies above the one of the primers
+(57.0 to 63.0), because hybridization probes should melt at a higher
+temperature than the primers.</p>]]>
 	</description>
 </tag>
 <tag>
@@ -1259,9 +1283,10 @@ oligo.</p>]]>
 		<version>3.0</version>
 	</oldTag>
 	<dataType>float</dataType>
-	<default>63.0</default>
+	<default>69.0</default>
 	<description>
-<![CDATA[<p>Equivalent parameter of <p3t>PRIMER_MAX_TM</p3t> for the internal oligo.</p>]]>
+<![CDATA[<p>Equivalent parameter of <p3t>PRIMER_MAX_TM</p3t> for the internal oligo.
+With --default_version=1 the default is 63.0.</p>]]>
 	</description>
 </tag>
 <tag>
@@ -1338,10 +1363,15 @@ see the documentation on <p3t>PRIMER_PRODUCT_MAX_TM</p3t> for details.</p>]]>
 <tag>
 	<tagName>PRIMER_PRODUCT_OPT_TM</tagName>
 	<dataType>float</dataType>
-	<default>0.0</default>
+	<default>not set</default>
 	<description>
-<![CDATA[<p>The optimum melting temperature for the PCR product. 0 indicates
-that there is no optimum temperature.</p>]]>
+<![CDATA[<p>The optimum melting temperature for the PCR product. By default
+there is no optimum temperature; the value 0 has no special meaning.
+This parameter influences primer pair selection only if
+<p3t>PRIMER_PAIR_WT_PRODUCT_TM_GT</p3t> or
+<p3t>PRIMER_PAIR_WT_PRODUCT_TM_LT</p3t> is non-0.
+It must be set if one of these weights is non-0; otherwise Primer3
+stops with an error.</p>]]>
 	</description>
 </tag>
 <tag>
@@ -1351,7 +1381,7 @@ that there is no optimum temperature.</p>]]>
 	<description>
 <![CDATA[<p>The maximum allowed melting temperature of the amplicon.  Primer3
 calculates product Tm calculated using the formula from Bolton
-and McCarthy, PNAS 84:1390 (1962) as presented in Sambrook,
+and McCarthy, PNAS 48:1390 (1962) as presented in Sambrook,
 Fritsch and Maniatis, Molecular Cloning, p 11.46 (1989, CSHL
 Press).</p>
 <pre>
@@ -1427,12 +1457,11 @@ view of polymer, dumbbell and oligonucleotide DNA nearest-neighbor
 thermodynamics", Proc Natl Acad Sci 95:1460-65
 <link>http://dx.doi.org/10.1073/pnas.95.4.1460</link>].<br />
 <br />
-A value of 2 directs Primer3 to use the table of
-thermodynamic values and the method for melting temperature
-calculation suggested in the paper  [SantaLucia JR and Hicks (2004)
-"The thermodynamics of DNA Structuralmotifs",
-PAnnu. Rev. Biophys. Biomol. Struct. 2004. 33:415–40
-<link>http://dx.doi.org/10.1146/annurev.biophys.32.110601.141800</link>]
+A value of 2 directs Primer3 to use the same method with the table of
+thermodynamic values from the paper [SantaLucia JR and Hicks D (2004)
+"The thermodynamics of DNA structural motifs", Annu Rev Biophys Biomol
+Struct 33:415-40
+<link>http://dx.doi.org/10.1146/annurev.biophys.32.110601.141800</link>].<br />
 <br />
 Use tag <p3t>PRIMER_SALT_CORRECTIONS</p3t>, to specify the salt correction
 method for melting temperature calculation.<br />
@@ -1443,11 +1472,12 @@ recommended values):<br />
 <br />
 primer=CGTGACGTGACGGACT<br />
 <br />
-Using default salt and DNA concentrations we have</p>
+Using 50 mM monovalent cations, no divalent cations and a DNA
+concentration of 50 nM we have</p>
 <pre>
 Tm = deltaH/(deltaS + R*ln(C/4))
 </pre>
-<p>where R is the gas constant (1.987 cal/K mol) and C is the DNA 
+<p>where R is the gas constant (1.987 cal/K mol) and C is the DNA
 concentration.</p>
 <pre>
 deltaH(predicted) =
@@ -1465,12 +1495,10 @@ terminal GC' and 'initiation with terminal AT'</p>
 deltaS(predicted) =
   = dS(CG) + dS(GT) + dS(TG) + .. + dS(CT) +
     + dS(init.w.term.GC) + dS(init.w.term.AT) =
-
   = -27.2 + (-22.4) + (-22.7) + .. + (-21.0) + (-2.8) + 4.1 =
- 
   = -345.2 cal/k*mol
 
-deltaS(salt corrected) = 
+deltaS(salt corrected) =
   = deltaS(predicted) + 0.368*15(NN pairs)*ln(0.05M monovalent cations) =
   = -361.736
 
@@ -1515,7 +1543,13 @@ a reasonable value).
 	<dataType>float</dataType>
 	<default>50.0</default>
 	<description>
-<![CDATA[<p>Equivalent parameter of <p3t>PRIMER_SALT_MONOVALENT</p3t> for the internal oligo.</p>]]>
+<![CDATA[<p>Equivalent parameter of <p3t>PRIMER_SALT_MONOVALENT</p3t> for the internal oligo.
+Internal oligos and primers are usually in the same reaction. If
+internal oligos are picked together with primers and
+<p3t>PRIMER_INTERNAL_SALT_MONOVALENT</p3t>,
+<p3t>PRIMER_INTERNAL_SALT_DIVALENT</p3t> or
+<p3t>PRIMER_INTERNAL_DNTP_CONC</p3t> differ from the primer values,
+Primer3 prints a warning.</p>]]>
 	</description>
 </tag>
 <tag>
@@ -1564,9 +1598,18 @@ set tag <p3t>PRIMER_DNTP_CONC</p3t> to specify the concentration of dNTPs.
 		<version>3.0</version>
 	</oldTag>
 	<dataType>float</dataType>
-	<default>0.0</default>
+	<default>1.5</default>
 	<description>
-<![CDATA[<p>Equivalent parameter of <p3t>PRIMER_SALT_DIVALENT</p3t> for the internal oligo.</p>]]>
+<![CDATA[<p>Equivalent parameter of <p3t>PRIMER_SALT_DIVALENT</p3t> for the internal oligo.
+With --default_version=1 the default is 0.0.
+Internal oligos and primers are usually in the same reaction. If
+internal oligos are picked together with primers and
+<p3t>PRIMER_INTERNAL_SALT_MONOVALENT</p3t>,
+<p3t>PRIMER_INTERNAL_SALT_DIVALENT</p3t> or
+<p3t>PRIMER_INTERNAL_DNTP_CONC</p3t> differ from the primer values,
+Primer3 prints a warning.
+If internal oligos are picked, <p3t>PRIMER_INTERNAL_SALT_DIVALENT</p3t> &gt; 0.0 and
+<p3t>PRIMER_INTERNAL_DNTP_CONC</p3t> &lt;= 0.0, Primer3 prints a warning as for primers.</p>]]>
 	</description>
 </tag>
 <tag>
@@ -1593,9 +1636,18 @@ See <p3t>PRIMER_SALT_DIVALENT</p3t>.</p>]]>
 		<version>3.0</version>
 	</oldTag>
 	<dataType>float</dataType>
-	<default>0.0</default>
+	<default>0.6</default>
 	<description>
-<![CDATA[<p>Parameter for internal oligos analogous to <p3t>PRIMER_DNTP_CONC</p3t>.</p>]]>
+<![CDATA[<p>Parameter for internal oligos analogous to <p3t>PRIMER_DNTP_CONC</p3t>.
+With --default_version=1 the default is 0.0.
+Internal oligos and primers are usually in the same reaction. If
+internal oligos are picked together with primers and
+<p3t>PRIMER_INTERNAL_SALT_MONOVALENT</p3t>,
+<p3t>PRIMER_INTERNAL_SALT_DIVALENT</p3t> or
+<p3t>PRIMER_INTERNAL_DNTP_CONC</p3t> differ from the primer values,
+Primer3 prints a warning.
+If internal oligos are picked, <p3t>PRIMER_INTERNAL_SALT_DIVALENT</p3t> &gt; 0.0 and
+<p3t>PRIMER_INTERNAL_DNTP_CONC</p3t> &lt;= 0.0, Primer3 prints a warning as for primers.</p>]]>
 	</description>
 </tag>
 <tag>
@@ -1694,7 +1746,8 @@ See ADVICE FOR PICKING PRIMERS.</p>]]>
 	<default>0.0</default>
 	<description>
 <![CDATA[<p>The concentration of DMSO in percent. See
-PRIMER_DMSO_FACTOR for details of Tm correction.</p>]]>
+PRIMER_DMSO_FACTOR for details of Tm correction.
+Allowed values are 0 to 100; other values are an error.</p>]]>
 	</description>
 </tag>
 <tag>
@@ -1702,7 +1755,10 @@ PRIMER_DMSO_FACTOR for details of Tm correction.</p>]]>
 	<dataType>float</dataType>
 	<default>0.0</default>
 	<description>
-<![CDATA[<p>Equivalent parameter of <p3t>PRIMER_DMSO_CONC</p3t> for the internal oligo.</p>]]>
+<![CDATA[<p>Equivalent parameter of <p3t>PRIMER_DMSO_CONC</p3t> for the internal oligo.
+If internal oligos are picked together with primers and this value
+differs from <p3t>PRIMER_DMSO_CONC</p3t>, Primer3 prints a warning.
+The same limits apply as for <p3t>PRIMER_DMSO_CONC</p3t>.</p>]]>
 	</description>
 </tag>
 <tag>
@@ -1711,10 +1767,10 @@ PRIMER_DMSO_FACTOR for details of Tm correction.</p>]]>
 	<default>0.6</default>
 	<description>
 
-<![CDATA[<p>The melting temperature of primers can be approximately corrected for DMSO:<br>
-<br>
-Tm = Tm (without DMSO) - PRIMER_DMSO_FACTOR * PRIMER_DMSO_CONC<br>
-<br>
+<![CDATA[<p>The melting temperature of primers can be approximately corrected for DMSO:<br />
+<br />
+Tm = Tm (without DMSO) - PRIMER_DMSO_FACTOR * PRIMER_DMSO_CONC<br />
+<br />
 The PRIMER_DMSO_CONC concentration must be given in %. By default the
 PRIMER_DMSO_FACTOR for correction is 0.6 as suggested by Musielski et
 al (H Musielski, W Mann, R Laue and S Michel. Z allg Microbiol,
@@ -1722,7 +1778,9 @@ al (H Musielski, W Mann, R Laue and S Michel. Z allg Microbiol,
 C T Wittwer and E Schutz. Clinical Chemistry, 47:1956–1961, 2001),
 Cullen et al. a factor of 0.5 (B Cullen and M Bick. Nucleic acids
 research, 3:49–62, 1976) and Escara et al. a factor of 0.675 (J Escara
-and J Hutton. Biopolymers, 19:1315–1327, 1980).</p>]]>
+and J Hutton. Biopolymers, 19:1315–1327, 1980).<br />
+<br />
+PRIMER_DMSO_FACTOR must not be negative.</p>]]>
 	</description>
 </tag>
 <tag>
@@ -1730,7 +1788,10 @@ and J Hutton. Biopolymers, 19:1315–1327, 1980).</p>]]>
 	<dataType>float</dataType>
 	<default>0.6</default>
 	<description>
-<![CDATA[<p>Equivalent parameter of <p3t>PRIMER_DMSO_FACTOR</p3t> for the internal oligo.</p>]]>
+<![CDATA[<p>Equivalent parameter of <p3t>PRIMER_DMSO_FACTOR</p3t> for the internal oligo.
+If internal oligos are picked together with primers and this value
+differs from <p3t>PRIMER_DMSO_FACTOR</p3t>, Primer3 prints a warning.
+The same limits apply as for <p3t>PRIMER_DMSO_FACTOR</p3t>.</p>]]>
 	</description>
 </tag>
 <tag>
@@ -1740,30 +1801,33 @@ and J Hutton. Biopolymers, 19:1315–1327, 1980).</p>]]>
 	<description>
 
 <![CDATA[<p>The concentration of formamide in mol/l. The melting temperature
-of primers can be approximately corrected for formamide:<br>
-<br>
-Tm = Tm (without formamide) +(0.453 * PRIMER_[LEFT/INTERNAL/RIGHT]_4_GC_PERCENT / 100 - 2.88) * PRIMER_FORMAMIDE_CONC<br>
-<br>
+of primers can be approximately corrected for formamide:<br />
+<br />
+Tm = Tm (without formamide) +(0.453 * PRIMER_[LEFT/INTERNAL/RIGHT]_4_GC_PERCENT / 100 - 2.88) * PRIMER_FORMAMIDE_CONC<br />
+<br />
 The PRIMER_FORMAMIDE_CONC correction was suggested by Blake and
 Delcourt (R D Blake and S G Delcourt. Nucleic Acids Research, 24,
-11:2095–2103, 1996).<br>
-<br>
-Convert % into mol/l:<br>
-<br>
-[DMSO in mol/l] = [DMSO in % weight] * 10 / 45.04 g/mol<br>
-<br>
-[DMSO in mol/l] = [DMSO in % volume] * 10 * 1.13 g/cm3 / 45.04 g/mol<br>
-<br>
+11:2095–2103, 1996).<br />
+<br />
+Convert % into mol/l:<br />
+<br />
+[formamide in mol/l] = [formamide in % weight] * 10 / 45.04 g/mol<br />
+<br />
+[formamide in mol/l] = [formamide in % volume] * 10 * 1.13 g/cm3 / 45.04 g/mol<br />
+<br />
 Casey, Davidson and Hutton suggest an alternative formula (N Casey and
 J Davidson. Nucleic acids research, 4:1539–1532, 1977; JR Hutton.
-Nucleic acids research, 4:3537–3555, 1977):<br>
-<br>
-Tm = Tm (without formamide) - 0.65 * formamide_conc (in %)<br>
-<br>
+Nucleic acids research, 4:3537–3555, 1977):<br />
+<br />
+Tm = Tm (without formamide) - 0.65 * formamide_conc (in %)<br />
+<br />
 To apply this formula in Primer3, <p3t>PRIMER_FORMAMIDE_CONC</p3t> could be set
 to 0.0, <p3t>PRIMER_DMSO_FACTOR</p3t> set to 1.0. Then the formamide_conc can be
 multiplied by 0.65 and added to the <p3t>PRIMER_DMSO_CONC</p3t> multiplied by
-<p3t>PRIMER_DMSO_FACTOR</p3t>. The resulting value is given in <p3t>PRIMER_DMSO_CONC</p3t>.]]>
+<p3t>PRIMER_DMSO_FACTOR</p3t>. The resulting value is given in <p3t>PRIMER_DMSO_CONC</p3t>.<br />
+<br />
+PRIMER_FORMAMIDE_CONC must be between 0 and 25.1 mol/l (pure
+formamide); other values are an error.</p>]]>
 	</description>
 </tag>
 <tag>
@@ -1771,7 +1835,10 @@ multiplied by 0.65 and added to the <p3t>PRIMER_DMSO_CONC</p3t> multiplied by
 	<dataType>float</dataType>
 	<default>0.0</default>
 	<description>
-<![CDATA[<p>Equivalent parameter of <p3t>PRIMER_FORMAMIDE_CONC</p3t> for the internal oligo.</p>]]>
+<![CDATA[<p>Equivalent parameter of <p3t>PRIMER_FORMAMIDE_CONC</p3t> for the internal oligo.
+If internal oligos are picked together with primers and this value
+differs from <p3t>PRIMER_FORMAMIDE_CONC</p3t>, Primer3 prints a warning.
+The same limits apply as for <p3t>PRIMER_FORMAMIDE_CONC</p3t>.</p>]]>
 	</description>
 </tag>
 <tag>
@@ -1801,48 +1868,123 @@ the propensity of oligos to anneal to undesired sites in the template sequence.
      <dataType>boolean</dataType>
      <default>0</default>
      <description>
-<![CDATA[<p>If the associated value = 1, then Primer3 will print out the 
-calculated secondary structures, for example:</p>
+<![CDATA[<p>If the associated value = 1, then Primer3 will print out the
+calculated secondary structures, for example (shown here after the
+replacements described below):</p>
 <h4>Dimers:</h4>
 <pre>
-t: 7.8  dG: -1724  dH: -91400  dS: -289
+Tm: 11.3&deg;C  dG: -2944 cal/mol  dH: -91400 cal/mol  dS: -285 cal/mol*K
   5' ACGCAAAGCACGCTCC-CGATC 3'
       ||   |||  |||   ||
 3' CTAGCCC-TCGCACGAAACGCA 5'
 </pre>
 <h4>Hairpins:</h4>
 <pre>
-t: 36.4  dG: 42  dH: -22500  dS: -73
+Tm: 38.3&deg;C  dG: -93 cal/mol  dH: -22500 cal/mol  dS: -72 cal/mol*K
 5' CGCAAAGCACGCT&#x2510;
             ||  &#x2502;
         3' AGCCC&#x2518;
 </pre>
 <p>
-The tags <p3t>PRIMER_LEFT_4_SELF_ANY_STUCT</p3t>, <p3t>PRIMER_LEFT_4_SELF_END_STUCT</p3t>, 
-<p3t>PRIMER_LEFT_4_HAIRPIN_STUCT</p3t> (these tags are also present for RIGHT and INTERNAL 
-primers), <p3t>PRIMER_PAIR_4_COMPL_ANY_STUCT</p3t> and <p3t>PRIMER_PAIR_4_COMPL_END_STUCT</p3t> 
-are only present if a secondary structure could be calculated.<br />
+The tags <p3t>PRIMER_LEFT_4_SELF_ANY_STRUCT</p3t>, <p3t>PRIMER_LEFT_4_SELF_END_STRUCT</p3t>,
+<p3t>PRIMER_LEFT_4_HAIRPIN_STRUCT</p3t> (these tags are also present for RIGHT and INTERNAL
+primers), <p3t>PRIMER_LEFT_4_TEMPLATE_MISPRIMING_STRUCT</p3t>,
+<p3t>PRIMER_RIGHT_4_TEMPLATE_MISPRIMING_STRUCT</p3t>,
+<p3t>PRIMER_PAIR_4_COMPL_ANY_STRUCT</p3t> and <p3t>PRIMER_PAIR_4_COMPL_END_STRUCT</p3t>
+are only present if a secondary structure could be calculated.
+Up to release 2.6.1 the names of these output tags ended with _STUCT.<br />
 <br />
-With <p3t>PRIMER_THERMODYNAMIC_TEMPLATE_ALIGNMENT</p3t>=1,
-<p3t>PRIMER_LEFT_4_TEMPLATE_MISPRIMING_STUCT</p3t> and
-<p3t>PRIMER_RIGHT_4_TEMPLATE_MISPRIMING_STUCT</p3t> show the binding to the template.<br />
-<br />
-As the string has to fit on one line, the newlines are indicated by the two characters 
+As the string has to fit on one line, the newlines are indicated by the two characters
 '\' and 'n' and have to be replaced (regex: /\\n/\n/g). Hairpins use unicode characters
 for the turn. For html they have to be replaced (regex: /U\+25(\d\d)/&amp;#x25$1;/g).
-</p>]]>
+The degree sign is printed as the html entity &amp;deg;.
+The hairpin above is printed by Primer3 as:</p>
+<pre>
+PRIMER_RIGHT_0_HAIRPIN_STRUCT=Tm: 38.3&amp;deg;C  dG: -93 cal/mol  dH: -22500 cal/mol  dS: -72 cal/mol*K\n5' CGCAAAGCACGCTU+2510\n            ||  U+2502\n        3' AGCCCU+2518\n
+</pre>]]>
      </description>
 </tag>
 <tag>
      <tagName>PRIMER_THERMODYNAMIC_PARAMETERS_PATH</tagName>
      <dataType>string</dataType>
-     <default> ./primer3_config </default>
+     <default>empty</default>
      <description>
-<![CDATA[<p>This tag specifies the path to the directory that contains all the
-parameter files used by the thermodynamic approach. In Linux, there are two
-default locations that are tested if this tag is not defined: 
-<i>./primer3_config/</i> and <i>/opt/primer3_config/</i>.
-For Windows, there is only one default location: <i>.\primer3_config\</i>.</p>]]>
+<![CDATA[<p>This tag specifies the path to a directory that contains all the
+parameter files used by the thermodynamic approach (the *.ds and *.dh
+files, as in the directory <i>primer3_config</i> of the distribution).
+If this tag is not set, Primer3 uses the parameters that are compiled
+into the program; no directory is searched. Once set, the loaded
+parameters are used for all following records.</p>
+<p>The *.dh files hold the enthalpies (cal/mol), the *.ds files the
+entropies (cal/(mol K)). The values are read by their position; the
+labels in the first column only help the reader. Each file names its
+sources in its header. The files and their sources are:</p>
+<table class="p3p_tab_help_table" style="text-align: left; width: 800px; border: 1px;">
+  <tr>
+    <td><b>Files</b></td>
+    <td><b>Parameters</b></td>
+    <td><b>Source</b></td>
+  </tr>
+  <tr>
+    <td>stack.dh, stack.ds</td>
+    <td>Watson-Crick nearest neighbors</td>
+    <td>SantaLucia (1998)</td>
+  </tr>
+  <tr>
+    <td>stackmm.dh, stackmm.ds</td>
+    <td>internal single mismatches</td>
+    <td>Allawi and SantaLucia (1997, 1998), Peyret et al. (1999)</td>
+  </tr>
+  <tr>
+    <td>dangle.dh, dangle.ds</td>
+    <td>dangling ends</td>
+    <td>Bommarito et al. (2000)</td>
+  </tr>
+  <tr>
+    <td>loops.dh, loops.ds</td>
+    <td>initiation of internal, bulge and hairpin loops</td>
+    <td>SantaLucia and Hicks (2004)</td>
+  </tr>
+  <tr>
+    <td>triloop.dh, triloop.ds, tetraloop.dh, tetraloop.ds</td>
+    <td>triloop and tetraloop bonuses</td>
+    <td>SantaLucia and Hicks (2004), supplemental material</td>
+  </tr>
+  <tr>
+    <td>tstack2.dh, tstack2.ds</td>
+    <td>terminal mismatches next to a Watson-Crick pair</td>
+    <td>SantaLucia and Peyret (2001), patent WO 01/94611, Tables 2 and 3</td>
+  </tr>
+</table>
+<p>The full references are listed under
+<p3t>PRIMER_MAX_SELF_ANY_TH</p3t>.
+The duplex initiation and the terminal AT penalty are not read from
+files. They are part of the program and follow SantaLucia (1998), as
+does the gas constant R = 1.987 cal/(mol K), so a perfect duplex gets
+the same Tm as with
+<p3t>PRIMER_TM_FORMULA</p3t>=1.
+The terminal mismatches were measured by S. Varma and J. SantaLucia but
+never published in a journal; SantaLucia and Hicks (2004) cite them as
+unpublished. The patent is the only published table.</p>
+<p>Where Primer3 deviates from the published values:</p>
+<ul>
+<li>tstack2.dh, GG_CG and GC_GG: dH is -6900 cal/mol. Table 2 of the
+patent prints -0.7 kcal/mol for GG/CG, which contradicts its own dS
+(-19.2 cal/(mol K)) and dG37 (-0.96 kcal/mol) and the raw data in
+Table 1 of the patent. -6.9 kcal/mol is calculated from Table 1 as
+(GCGATATCGG - CGATATCG) / 2 and fits dS and dG37.</li>
+<li>tstack2.dh and tstack2.ds, the 16 entries in which both neighbors
+are Watson-Crick pairs (for example AA_TT): these are estimates, not
+measured values. They only have an effect in hairpin loops of 4 or
+more bases whose first two loop bases are complementary.</li>
+<li>tstack2.dh and tstack2.ds: only the entries with the Watson-Crick
+pair first (XY_ZW) are used. Each mismatch value is also listed
+rotated by 180 degrees (WZ_YX) with the same value.</li>
+<li>The directory <i>test/primer3_config</i> of the distribution is an
+older copy of the files that still contains known errors (for example
+in stackmm and tstack2). Some tests load it to check this tag. Don't
+use it for primer design.</li>
+</ul>]]>
      </description>
 </tag>
 
@@ -2176,15 +2318,15 @@ complementarity between left and right primers. It is similar to <p3t>PRIMER_MAX
 	<default>3.00</default>
 	<description>
 <![CDATA[<p>
-PRIMER_MAX_SELF_END tries to bind the 3'-END to a identical primer 
-and scores the best binding it can find. This is critical for 
-primer quality because it allows primers use itself as a target 
-and amplify a short piece (forming a primer-dimer). These primers 
+PRIMER_MAX_SELF_END tries to bind the 3'-END to a identical primer
+and scores the best binding it can find. This is critical for
+primer quality because it allows primers use itself as a target
+and amplify a short piece (forming a primer-dimer). These primers
 are then unable to bind and amplify the target sequence.<br />
-PRIMER_MAX_SELF_END is the maximum allowable 3'-anchored global 
-alignment score when testing a single primer for 
-self-complementarity. The 3'-anchored global alignment score 
-is taken to predict the likelihood of PCR-priming primer-dimers, 
+PRIMER_MAX_SELF_END is the maximum allowable 3'-anchored global
+alignment score when testing a single primer for
+self-complementarity. The 3'-anchored global alignment score
+is taken to predict the likelihood of PCR-priming primer-dimers,
 for example</p>
 <pre>
    5' ATGCCCTAGCTTCCGGATG 3'
@@ -2198,8 +2340,7 @@ or
                3' AGCGCTCCGGGTATCGGA 5'
 </pre>
 <p>The scoring system is as for the Maximum Complementarity
-argument. In the examples above the scores are 7.00
-(8bp bind 8x +1.0, 1bp not binding  1x -1.0 = 7.0) and 6.00
+argument. In the examples above the scores are 7.00 and 6.00
 respectively. Scores are non-negative, and a score of 0.00
 indicates that there is no reasonable 3'-anchored global
 alignment between two oligos.  In order to estimate 3'-anchored
@@ -2207,8 +2348,8 @@ global alignments for candidate primers, Primer3
 assumes that the sequence from which to choose primers is
 presented 5'->3'. It is nonsensical to provide a larger value
 for this parameter than for the Maximum (local) Complementarity
-parameter (<p3t>PRIMER_MAX_SELF_ANY</p3t>) because the score of a local 
-alignment will always be at least as great as the score of a 
+parameter (<p3t>PRIMER_MAX_SELF_ANY</p3t>) because the score of a local
+alignment will always be at least as great as the score of a
 global alignment.</p>]]>
 	</description>
 </tag>
@@ -2332,7 +2473,7 @@ value as in <p3t>PRIMER_MAX_SELF_END_TH</p3t></p>]]>
     <dataType>float</dataType>
     <default>47.0</default>
     <description>
-    <![CDATA[<p>This is the most stable monomer structure of internal oligo
+    <![CDATA[<p>This is the most stable monomer structure of a primer
 calculated by thermodynamic approach. The hairpin loops,
 bulge loops, internal loops, internal single mismatches, dangling ends,
 terminal mismatches have been considered. This parameter is calculated only
@@ -2342,16 +2483,15 @@ lower than the default value of PRIMER_MIN_TM. For example the structure:</p>
       -///------\\\-
    5' ACGCTGTGCTGCGA 3'
 </pre>
-with melting temperature 53.7263 (calculated according to by default values 
+with melting temperature 53.7263 (calculated according to by default values
 of Primer3) and
 <pre>
       //////----\\\\\\
    5' CCGCAGTAAGCTGCGG 3'
 </pre>
 <p>
-with melting temperature 71.0918 (calculated according to by default values 
+with melting temperature 71.0918 (calculated according to by default values
 of Primer3)
-
 For details about papers used for calculating hairpins see <p3t>PRIMER_MAX_SELF_ANY_TH</p3t></p>]]>
     </description>
 </tag>
@@ -2550,8 +2690,9 @@ but for right primers.<br /></p>]]>
 	<default>-1</default>
 	<description>
 <![CDATA[<p>A "convenience" tag that simultaneously
-sets 
-<p3t>PRIMER_MIN_LEFT_THREE_PRIME_DISTANCE</p3t>
+sets
+<p3t>PRIMER_MIN_LEFT_THREE_PRIME_DISTANCE</p3t>,
+<p3t>PRIMER_INTERNAL_MIN_THREE_PRIME_DISTANCE</p3t>
 and
 <p3t>PRIMER_MIN_RIGHT_THREE_PRIME_DISTANCE</p3t>
 <br />
@@ -2563,12 +2704,14 @@ PRIMER_MIN_THREE_PRIME_DISTANCE=3
 is equivalent to
 <pre>
 PRIMER_MIN_LEFT_THREE_PRIME_DISTANCE=3
+PRIMER_INTERNAL_MIN_THREE_PRIME_DISTANCE=3
 PRIMER_MIN_RIGHT_THREE_PRIME_DISTANCE=3
 </pre>
 <p>
-It is an error to specify both 
-PRIMER_MIN_THREE_PRIME_DISTANCE and either
-<p3t>PRIMER_MIN_LEFT_THREE_PRIME_DISTANCE</p3t> or 
+It is an error to specify both
+PRIMER_MIN_THREE_PRIME_DISTANCE and one of
+<p3t>PRIMER_MIN_LEFT_THREE_PRIME_DISTANCE</p3t>,
+<p3t>PRIMER_INTERNAL_MIN_THREE_PRIME_DISTANCE</p3t> or
 <p3t>PRIMER_MIN_RIGHT_THREE_PRIME_DISTANCE</p3t>
 in the same input record.</p>]]>
 	</description>
@@ -2679,7 +2822,7 @@ file flag is set.)</p>]]>
 <tag>
 	<tagName>PRIMER_MAX_TEMPLATE_MISPRIMING</tagName>
 	<dataType>decimal, 9999.99</dataType>
-	<default>-1.00</default>
+	<default>-100.00</default>
 	<description>
 <![CDATA[<p>The maximum allowed similarity to ectopic sites in the
 template.  A negative value means do not check.  The scoring
@@ -2691,7 +2834,7 @@ consensus (see <p3t>PRIMER_LIB_AMBIGUITY_CODES_CONSENSUS</p3t>).</p>]]>
 <tag>
       <tagName>PRIMER_MAX_TEMPLATE_MISPRIMING_TH</tagName>
       <dataType>decimal, 9999.99</dataType>
-      <default>-1.00</default>
+      <default>-100.00</default>
       <description>
 <![CDATA[<p>Similar to <p3t>PRIMER_MAX_TEMPLATE_MISPRIMING</p3t> but 
 assesses alternative binding sites in the template using thermodynamic models
@@ -2707,12 +2850,14 @@ a reasonable choice if <p3t>PRIMER_MIN_TM</p3t> is 57.0.
 <tag>
 	<tagName>PRIMER_PAIR_MAX_TEMPLATE_MISPRIMING</tagName>
 	<dataType>decimal, 9999.99</dataType>
-	<default>-1.00</default>
+	<default>-100.00</default>
 	<description>
 <![CDATA[<p>The maximum allowed summed similarity of both primers to
-ectopic sites in the template. A negative value means do not
+ectopic sites in the template (with the two primers in an
+orientation that would allow PCR amplification, that is, on
+opposite strands). A negative value means do not
 check.  The scoring system is the same as used for
-<p3t>PRIMER_PAIR_MAX_LIBRARY_MISPRIMING</p3t>, except that an ambiguity code 
+<p3t>PRIMER_PAIR_MAX_LIBRARY_MISPRIMING</p3t>, except that an ambiguity code
 in the template is never treated as a consensus (see
 <p3t>PRIMER_LIB_AMBIGUITY_CODES_CONSENSUS</p3t>).  Primer3 does not
 check the similarity of hybridization oligos (internal
@@ -2722,7 +2867,7 @@ oligos) to locations outside of the amplicon.</p>]]>
 <tag>
      <tagName>PRIMER_PAIR_MAX_TEMPLATE_MISPRIMING_TH</tagName>
      <dataType>decimal, 9999.99</dataType>
-     <default>-1.00</default>
+     <default>-100.00</default>
      <description>
      <![CDATA[<p>The maximum allowed summed melting temperatures
 of both primers at ectopic sites within the template (with
@@ -2806,11 +2951,13 @@ The remainder of an entry contains the sequence as lines
 following the id line up until a line starting with '>' or
 the end of the file.  Whitespace and newlines are ignored.
 Characters 'A', 'T', 'G', 'C', 'a', 't', 'g', 'c' and
-IUB/IUPAC 'ambiguity' codes ('R, 'Y', 'K', 'M', 'S', 'W',
-'N', including lower case) are retained. For technical
-reasons the length of the sequence must be &gt;= 3. Of course,
-sequences of length &lt; 10 or so are probably useless, but
-will be accepted without complaint.<br />
+IUB/IUPAC 'ambiguity' codes ('R', 'Y', 'K', 'M', 'S', 'W',
+'B', 'D', 'H', 'V', 'N', including lower case) are retained.
+Any other character is replaced by 'N' and reported in
+<p3t>PRIMER_WARNING</p3t>. A sequence
+that is empty after removing whitespace is an error. Sequences of
+length &lt; 10 or so are probably useless, but will be accepted
+without complaint.<br />
 <br />
 WARNING: always set <p3t>PRIMER_LIB_AMBIGUITY_CODES_CONSENSUS</p3t>=0
 if any sequence in the library contains strings of 'N's:
@@ -2828,7 +2975,7 @@ is an excellent source of repeat sequences and pointers to the
 literature. (The Repbase files need to be converted to Fasta
 format before they can be used by Primer3.)<br />
 <br />
-See <p3t>providedMisprimingLibs</p3t> for the sequence 
+See <p3t>providedMisprimingLibs</p3t> for the sequence
 libraries available on this server.</p>]]>
 	</description>
 </tag>
@@ -2902,9 +3049,10 @@ specified in <p3t>PRIMER_INTERNAL_MISHYB_LIBRARY</p3t>.</p>]]>
 	<description>
 <![CDATA[<p>The maximum allowed sum of similarities of a primer pair
 (one similarity for each primer) with any single sequence in
-<p3t>PRIMER_MISPRIMING_LIBRARY</p3t>.  
-Library sequence weights are not used in computing the sum
-of similarities.</p>]]>
+<p3t>PRIMER_MISPRIMING_LIBRARY</p3t>.
+Each similarity is multiplied by the weight of the library
+sequence (see <p3t>PRIMER_MISPRIMING_LIBRARY</p3t>) before the sum
+is computed.</p>]]>
 	</description>
 </tag>
 <tag>
@@ -2991,8 +3139,12 @@ that fewer nucleotides in target sequence is masked.</p>]]>
 	<dataType>int</dataType>
 	<default>1</default>
 	<description>
-<![CDATA[<p>The number of nucleotides masking algorithm should mask 
-from 5' direction.</p>]]>
+<![CDATA[<p>The number of nucleotides masking algorithm should mask
+from 5' direction. The value must not exceed the length of the
+longest k-mer list (16 for the default lists, at most 32).
+Larger values are rejected: values above 32 when the tag is read,
+values above the longest k-mer length with a PRIMER_ERROR for each
+record that uses template masking.</p>]]>
 	</description>
 </tag>
 <tag>
@@ -3053,8 +3205,10 @@ pre-masking.</p>]]>
 	<default>0</default>
 	<description>
 <![CDATA[<p>The minimum sequence quality (as specified by
-<p3t>SEQUENCE_QUALITY</p3t>) allowed within the 5' pentamer of a
-primer. Note that there is no PRIMER_INTERNAL_MIN_END_QUALITY.</p>]]>
+<p3t>SEQUENCE_QUALITY</p3t>) allowed within the 3' pentamer of a
+primer. Note that there is no PRIMER_INTERNAL_MIN_END_QUALITY.
+<p3t>PRIMER_WT_END_QUAL</p3t> adds a penalty for low quality
+in the 3' pentamer.</p>]]>
 	</description>
 </tag>
 <tag>
@@ -3180,8 +3334,9 @@ were the trace signals are readable. Value only used if
 	<dataType>int</dataType>
 	<default>500</default>
 	<description>
-<![CDATA[<p>Defines the space from the 3'end of the primer to the 3'end of 
-the next primer on the same strand. Value only used if 
+<![CDATA[<p>Defines the space from the 3'end of the primer to the 3'end of
+the next primer on the same strand. Must be between 25 and 10000.
+Value only used if
 <p3t>PRIMER_TASK</p3t>=pick_sequencing_primers.</p>]]>
 	</description>
 </tag>
@@ -3190,8 +3345,12 @@ the next primer on the same strand. Value only used if
 	<dataType>int</dataType>
 	<default>250</default>
 	<description>
-<![CDATA[<p>Defines the space from the 3'end of the primer to the 3'end of 
-the next primer on the reverse strand. Value only used if 
+<![CDATA[<p>Defines the length of the region that is read on both strands by
+a forward primer and the corresponding reverse primer: the distance
+between the points where the forward read and the reverse read start
+to be readable. The 3'ends of these two primers are
+PRIMER_SEQUENCING_INTERVAL + 2 * <p3t>PRIMER_SEQUENCING_LEAD</p3t> apart
+(350 with the default values). Value only used if
 <p3t>PRIMER_TASK</p3t>=pick_sequencing_primers.</p>]]>
 	</description>
 </tag>
@@ -3200,8 +3359,10 @@ the next primer on the reverse strand. Value only used if
 	<dataType>int</dataType>
 	<default>20</default>
 	<description>
-<![CDATA[<p>Defines the space from the calculated position of the 3'end to 
-both sides in which Primer3Plus picks the best primer. Value only used if 
+<![CDATA[<p>Defines the space from the calculated position of the 3'end to
+both sides in which Primer3 picks the best primer: the 3' end of the
+primer lies at most PRIMER_SEQUENCING_ACCURACY bases from the
+calculated position. Value only used if
 <p3t>PRIMER_TASK</p3t>=pick_sequencing_primers.</p>]]>
 	</description>
 </tag>
@@ -3213,7 +3374,16 @@ both sides in which Primer3Plus picks the best primer. Value only used if
 	<dataType>float</dataType>
 	<default>0.0</default>
 	<description>
-<![CDATA[<p> </p>]]>
+<![CDATA[<p>Penalty weight for the sequence quality of the 3' pentamer of the
+primer. The penalty is this weight times
+(<p3t>PRIMER_QUALITY_RANGE_MAX</p3t> - the lowest
+<p3t>SEQUENCE_QUALITY</p3t> value of the five 3' bases).
+This lowest value is printed as
+<p3t>PRIMER_LEFT_4_MIN_END_SEQ_QUALITY</p3t> and
+<p3t>PRIMER_RIGHT_4_MIN_END_SEQ_QUALITY</p3t>. A non-0 weight requires
+<p3t>SEQUENCE_QUALITY</p3t>; otherwise Primer3 reports an error
+for the record. See also
+<p3t>PRIMER_MIN_END_QUALITY</p3t>.</p>]]>
 	</description>
 </tag>
 <tag>
@@ -3225,7 +3395,9 @@ both sides in which Primer3Plus picks the best primer. Value only used if
 	<dataType>float</dataType>
 	<default>0.0</default>
 	<description>
-<![CDATA[<p> </p>]]>
+<![CDATA[<p>Has no effect. Internal oligos have no 3' end quality term, just as
+there is no PRIMER_INTERNAL_MIN_END_QUALITY. Use
+<p3t>PRIMER_INTERNAL_WT_SEQ_QUAL</p3t> instead.</p>]]>
 	</description>
 </tag>
 
@@ -3236,12 +3408,12 @@ both sides in which Primer3Plus picks the best primer. Value only used if
 	<description>
 
 <![CDATA[<p>
-This tag is only valid in Primer3 setting files. It should be used to 
-identify the purpose of the settings files it appears in. 
-It is always printed out on the output of Primer3. 
-See also also the command line flag -echo_settings_file,
-which causes the entire settings file to be echoed in primer3_core's
-output.
+This tag is only valid in Primer3 setting files. It should be used to
+identify the purpose of the settings files it appears in.
+It is printed on the output of Primer3 only with the command line
+flag --echo_settings_file,
+which causes the tags read from the settings file to be echoed in
+primer3_core's output.
 </p>]]>
 	</description>
 </tag>
@@ -3251,9 +3423,10 @@ output.
 	<default>sequence</default>
 	<description>
 <![CDATA[<p>
-This tag is only valid in the header of Primer3 setting files. It 
-should be used in the second line to identify the type files it 
-appears in. Valid options are sequence, settings or all. In 
+This tag is only valid in the header of Primer3 setting files. It
+should be used in the second line to identify the type files it
+appears in. Valid options are sequence, settings or all_parameters;
+a settings file must use settings. In
 Primer3Plus it can control which parameters are loaded.
 </p>]]>
 	</description>

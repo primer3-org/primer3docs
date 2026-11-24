@@ -143,16 +143,16 @@ selecting a single oligo.  For example</p>
 <pre>
 PRIMER_LEFT_EXPLAIN=considered 62, too many Ns 53, ok 9
 PRIMER_RIGHT_EXPLAIN=considered 62, too many Ns 53, ok 9
-PRIMER_INTERNAL_OLIGO_EXPLAIN=considered 87, too many Ns 39, overlap excluded region 40, ok 8
+PRIMER_INTERNAL_EXPLAIN=considered 87, too many Ns 39, overlap excluded region 40, ok 8
 </pre>
 <p>
 All the categories are exclusive, except the 'considered' category.
-In some cases the ok count may be higher than the actual number 
+In some cases the ok count may be higher than the actual number
 of ok oligos. This is because a primer can be considered as part of
 pair before all of the primer's characteristics have been
 computed and checked.  If a primer is never in a legal
 pair or never in a pair with a fully evaluated penalty, then
-this may occur.  This 
+this may occur.  This
 situation never results in a primer pair that contains
 an illegal primer.
 </p>]]>
@@ -268,12 +268,11 @@ primer, and n is its length.</p>]]>
 <![CDATA[<p>The actual sequence of the oligo. The sequence of left primer and
 internal oligo is presented 5' -> 3' on the same strand as the
 input <p3t>SEQUENCE_TEMPLATE</p3t> (which must be presented 5' -> 3').  The
-sequence of the right primer is presented 5' -> 3' on the 
-opposite strand from the input <p3t>SEQUENCE_TEMPLATE</p3t>.</p>
-<p>If <p3t>PRIMER_INTERNAL_REV_COMP_G_RICH</p3t>=1 the PRIMER_INTERNAL_4_SEQUENCE
-might given as reverse complement of the sequence. If PRIMER_INTERNAL_4_SEQUENCE
-is reverse complemented, the optional tag 
-<p3t>PRIMER_INTERNAL_4_REVERSE_COMPLEMENTED</p3t>=1 is present.</p>]]>]]>
+sequence of the right primer is presented 5' -> 3' on the
+opposite strand from the input <p3t>SEQUENCE_TEMPLATE</p3t>.
+An internal oligo marked with
+<p3t>PRIMER_INTERNAL_4_REVERSE_COMPLEMENTED</p3t>=1 is also presented
+on the opposite strand.</p>]]>
 	</description>
 </tag>
 <tag>
@@ -281,9 +280,11 @@ is reverse complemented, the optional tag
 	<dataType>i</dataType>
 	<optional>Y</optional>
 	<description>
-<![CDATA[<p>The presence of this optional tag with value 1 indicates that
-<p3t>PRIMER_INTERNAL_4_SEQUENCE</p3t> is reverse complementary to the
-provided sequence.</p>]]>
+<![CDATA[<p>Printed only if <p3t>PRIMER_INTERNAL_REV_COMP_G_RICH</p3t>=1 and the
+internal oligo was reverse complemented because it contains more Gs
+than Cs. <p3t>PRIMER_INTERNAL_4_SEQUENCE</p3t> is then the reverse
+complement of the template at the position given in
+<p3t>PRIMER_INTERNAL_4</p3t>.</p>]]>
 	</description>
 </tag>
 <tag>
@@ -350,12 +351,11 @@ more details.</p>]]>
 	<dataType>f</dataType>
 	<optional>N</optional>
 	<description>
-<![CDATA[<p>f is the melting temperature of the product. Calculated using
-equation (iii) from the paper [Rychlik W, Spencer WJ and Rhoads
-RE (1990) "Optimization of the annealing temperature for DNA
-amplification in vitro", Nucleic Acids Res 18:6409-12
-<link>http://dx.doi.org/10.1093/nar/18.21.6409</link>].
-Printed only if a non-default value of <p3t>PRIMER_PRODUCT_MAX_TM</p3t> or
+<![CDATA[<p>f is the melting temperature of the product, calculated with
+the formula given in the documentation of <p3t>PRIMER_PRODUCT_MAX_TM</p3t>.
+This tag is always printed for a primer pair. It has one decimal
+place by default and four decimal places if a non-default value of
+<p3t>PRIMER_PRODUCT_MAX_TM</p3t> or
 <p3t>PRIMER_PRODUCT_MIN_TM</p3t> is specified.</p>]]>
 	</description>
 </tag>
@@ -427,9 +427,9 @@ The self-complementarity measures for the selected oligo.</p>]]>
    </description>
 </tag>
 <tag>
-        <tagName>PRIMER_LEFT_4_SELF_ANY_STUCT</tagName>
-        <tagName>PRIMER_INTERNAL_4_SELF_ANY_STUCT</tagName>
-        <tagName>PRIMER_RIGHT_4_SELF_ANY_STUCT</tagName>
+        <tagName>PRIMER_LEFT_4_SELF_ANY_STRUCT</tagName>
+        <tagName>PRIMER_INTERNAL_4_SELF_ANY_STRUCT</tagName>
+        <tagName>PRIMER_RIGHT_4_SELF_ANY_STRUCT</tagName>
         <dataType>s</dataType>
         <optional>N</optional>
         <description>
@@ -472,9 +472,9 @@ The self-complementarity measures for the ends of selected oligo.</p>]]>
      </description>
 </tag>
 <tag>
-        <tagName>PRIMER_LEFT_4_SELF_END_STUCT</tagName>
-        <tagName>PRIMER_INTERNAL_4_SELF_END_STUCT</tagName>
-        <tagName>PRIMER_RIGHT_4_SELF_END_STUCT</tagName>
+        <tagName>PRIMER_LEFT_4_SELF_END_STRUCT</tagName>
+        <tagName>PRIMER_INTERNAL_4_SELF_END_STRUCT</tagName>
+        <tagName>PRIMER_RIGHT_4_SELF_END_STRUCT</tagName>
         <dataType>s</dataType>
         <optional>N</optional>
         <description>
@@ -498,9 +498,9 @@ structure of primer. For details see <p3t>PRIMER_MAX_HAIRPIN_TH</p3t></p>]]>
    </description>
 </tag>
 <tag>
-        <tagName>PRIMER_LEFT_4_HAIRPIN_STUCT</tagName>
-        <tagName>PRIMER_INTERNAL_4_HAIRPIN_STUCT</tagName>
-        <tagName>PRIMER_RIGHT_4_HAIRPIN_STUCT</tagName>
+        <tagName>PRIMER_LEFT_4_HAIRPIN_STRUCT</tagName>
+        <tagName>PRIMER_INTERNAL_4_HAIRPIN_STRUCT</tagName>
+        <tagName>PRIMER_RIGHT_4_HAIRPIN_STRUCT</tagName>
         <dataType>s</dataType>
         <optional>N</optional>
         <description>
@@ -539,7 +539,7 @@ selected left and right primer.</p>]]>
     </description>
 </tag>
 <tag>
-        <tagName>PRIMER_PAIR_4_COMPL_ANY_STUCT</tagName>
+        <tagName>PRIMER_PAIR_4_COMPL_ANY_STRUCT</tagName>
         <dataType>s</dataType>
         <optional>N</optional>
         <description>
@@ -581,7 +581,7 @@ right primer.</p>]]>
      </description>
 </tag>
 <tag>
-        <tagName>PRIMER_PAIR_4_COMPL_END_STUCT</tagName>
+        <tagName>PRIMER_PAIR_4_COMPL_END_STRUCT</tagName>
         <dataType>s</dataType>
         <optional>Y</optional>
         <description>
@@ -614,7 +614,10 @@ primer.</p>]]>
 these output tags apply to mispriming within the template sequence.
 This often arises, for example, in genes with repeated exons. For
 backward compatibility, these tags only appear if the corresponding
-input tags have defined values.</p>]]>
+input tags have defined values. The pair value is the sum of the
+similarities of the left and the right primer to ectopic sites on
+opposite strands, in the orientation that would allow PCR
+amplification; the positions of the two sites are not compared.</p>]]>
 	</description>
 </tag>
 <tag>
@@ -626,24 +629,29 @@ input tags have defined values.</p>]]>
      <description>
      <![CDATA[<p>These output tags apply to mispriming within the template sequence and the calculation
 method is based on thermodynamical approach. This often arises, for example,
-in genes with repeated exons.</p>]]>
+in genes with repeated exons. The pair value is the sum of the melting
+temperatures of the left and the right primer at ectopic sites on opposite
+strands, in the orientation that would allow PCR amplification; the
+positions of the two sites are not compared.</p>]]>
      </description>
 </tag>
 <tag>
-     <tagName>PRIMER_LEFT_4_TEMPLATE_MISPRIMING_STUCT</tagName>
-     <tagName>PRIMER_RIGHT_4_TEMPLATE_MISPRIMING_STUCT</tagName>
+     <tagName>PRIMER_LEFT_4_TEMPLATE_MISPRIMING_STRUCT</tagName>
+     <tagName>PRIMER_RIGHT_4_TEMPLATE_MISPRIMING_STRUCT</tagName>
      <dataType>s</dataType>
      <optional>Y</optional>
      <description>
-     <![CDATA[<p>A string representation of the binding to the template
-that gives <p3t>PRIMER_LEFT_4_TEMPLATE_MISPRIMING_TH</p3t>. Only the part
-of the template around the binding site is shown. There is no structure
-for the pair, because its value is the sum of two separate bindings, one
-of each primer.<br />
-The tags are only present if <p3t>PRIMER_THERMODYNAMIC_TEMPLATE_ALIGNMENT</p3t>=1,
-<p3t>PRIMER_SECONDARY_STRUCTURE_ALIGNMENT</p3t>=1 and the melting
-temperature is above 0. See <p3t>PRIMER_SECONDARY_STRUCTURE_ALIGNMENT</p3t> for examples and
-notes on the necessary reformating of the string.</p>]]>
+     <![CDATA[<p>A string representation of the primer bound to the ectopic site
+in the template that gives the value in
+<p3t>PRIMER_LEFT_4_TEMPLATE_MISPRIMING_TH</p3t> or
+<p3t>PRIMER_RIGHT_4_TEMPLATE_MISPRIMING_TH</p3t>. The tag is only
+present if template mispriming is calculated with the thermodynamic
+approach, a structure could be calculated
+and <p3t>PRIMER_SECONDARY_STRUCTURE_ALIGNMENT</p3t>=1. There is no such
+tag for primer pairs.<br />
+See <p3t>PRIMER_SECONDARY_STRUCTURE_ALIGNMENT</p3t> for examples and
+notes on the necessary reformating of the string.
+</p>]]>
      </description>
 </tag>
 <tag>
@@ -690,12 +698,27 @@ function.)</p>]]>
 	</description>
 </tag>
 <tag>
+	<tagName>PRIMER_LEFT_4_MIN_END_SEQ_QUALITY</tagName>
+	<tagName>PRIMER_RIGHT_4_MIN_END_SEQ_QUALITY</tagName>
+	<dataType>i</dataType>
+	<optional>Y</optional>
+	<description>
+<![CDATA[<p>i is the minimum sequence quality within the five 3' bases of the
+primer, the value that <p3t>PRIMER_MIN_END_QUALITY</p3t> and
+<p3t>PRIMER_WT_END_QUAL</p3t> use. Printed only if
+<p3t>SEQUENCE_QUALITY</p3t> is given. There is no such tag for
+the internal oligo.</p>]]>
+	</description>
+</tag>
+<tag>
 	<tagName>PRIMER_STOP_CODON_POSITION</tagName>
 	<dataType>i</dataType>
 	<optional>N</optional>
 	<description>
 <![CDATA[<p>i is the position of the first base of the stop codon,
-if Primer3 found one, or -1 if Primer3 did not.  Printed
+if Primer3 found one, or -1 if Primer3 did not. Like all other
+positions it is counted from
+<p3t>PRIMER_FIRST_BASE_INDEX</p3t>.  Printed
 only if the input tag <p3t>SEQUENCE_START_CODON_POSITION</p3t> with a
 non-default value is supplied.</p>]]>
 	</description>
