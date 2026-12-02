@@ -147,6 +147,19 @@ PRIMER_INTERNAL_EXPLAIN=considered 87, too many Ns 39, overlap excluded region 4
 </pre>
 <p>
 All the categories are exclusive, except the 'considered' category.
+There is one exception: with <p3t>PRIMER_PICK_ANYWAY</p3t>=1, oligos at
+a forced position (<p3t>SEQUENCE_FORCE_LEFT_START</p3t>,
+<p3t>SEQUENCE_FORCE_LEFT_END</p3t>, <p3t>SEQUENCE_FORCE_RIGHT_START</p3t>,
+<p3t>SEQUENCE_FORCE_RIGHT_END</p3t>, and the tasks pick_cloning_primers
+and pick_discriminative_primers) are used even if they violate
+constraints. For them every violated constraint is counted, and the
+oligo is counted as ok as well, for example 'considered 3, too many
+Ns 3, low tm 3, ok 3'.
+If <p3t>PRIMER_INSIDE_PENALTY</p3t> or <p3t>PRIMER_OUTSIDE_PENALTY</p3t>
+is set to a non-default value, 'overlap target' also counts primers on
+the far side of the target (left primers whose 3' end is right of the
+target, right primers whose 3' end is left of it). Such primers cannot
+be part of a pair that spans the target; they need not overlap it.
 In some cases the ok count may be higher than the actual number
 of ok oligos. This is because a primer can be considered as part of
 pair before all of the primer's characteristics have been
@@ -353,6 +366,14 @@ more details.</p>]]>
 	<description>
 <![CDATA[<p>f is the melting temperature of the product, calculated with
 the formula given in the documentation of <p3t>PRIMER_PRODUCT_MAX_TM</p3t>.
+It is calculated for the template sequence from the 5' end of the
+binding part of the left primer to the 5' end of the binding part of
+the right primer. Overhangs (<p3t>SEQUENCE_OVERHANG_LEFT</p3t>,
+<p3t>SEQUENCE_OVERHANG_RIGHT</p3t>) are not included, although
+<p3t>PRIMER_PAIR_4_PRODUCT_SIZE</p3t> counts them. The same holds for
+<p3t>PRIMER_PAIR_4_PRODUCT_TM_OLIGO_TM_DIFF</p3t>,
+<p3t>PRIMER_PAIR_4_T_OPT_A</p3t>, <p3t>PRIMER_PRODUCT_MIN_TM</p3t> and
+<p3t>PRIMER_PRODUCT_MAX_TM</p3t>.
 This tag is always printed for a primer pair. It has one decimal
 place by default and four decimal places if a non-default value of
 <p3t>PRIMER_PRODUCT_MAX_TM</p3t> or
@@ -494,7 +515,12 @@ notes on the necessary reformating of the string.
    <optional>N</optional>
    <description>
    <![CDATA[<p>The calculated value of melting temperature of hairpin
-structure of primer. For details see <p3t>PRIMER_MAX_HAIRPIN_TH</p3t></p>]]>
+structure of primer. It is the melting temperature of the most stable
+hairpin the primer can form under the given salt conditions, however
+low it is. Most primers therefore have a value above 0, often far
+below the reaction temperature. The value is 0.00 if the primer cannot
+form a hairpin or if the melting temperature is negative. For details
+see <p3t>PRIMER_MAX_HAIRPIN_TH</p3t></p>]]>
    </description>
 </tag>
 <tag>

@@ -1206,12 +1206,18 @@ records until or unless they are explicitly reset. Errors
 in "Global" input tags are fatal because they invalidate
 the basic conditions under which primers are being picked.<br />
 <br />
-Because the laboratory detection step using internal oligos is
-independent of the PCR amplification procedure, internal oligo
-tags have defaults that are independent of the parameters that
-govern the selection of PCR primers. For example, the melting
-temperature of an oligo used for hybridization might be
-considerably lower than that used as a PCR primer.
+Internal oligos (hybridization probes) have their own tags
+(PRIMER_INTERNAL_...), so that they can be designed for conditions
+that differ from those of the PCR primers. By default they are
+treated as part of the same reaction as the primers: the salt, dNTP
+and DNA concentrations have the same defaults as for the primers, and
+the default melting temperature window lies above the one of the
+primers (see <p3t>PRIMER_INTERNAL_OPT_TM</p3t>). With
+--default_version=1 the old defaults are used: primers and internal
+oligos both without divalent cations and dNTPs and with the same
+melting temperature window. If internal oligos are picked together
+with primers, Primer3 prints a warning if the salt, DMSO or formamide
+settings of the internal oligos differ from those of the primers.
 <br /></p>]]>
 	</text>
 </textBlock>
@@ -1282,14 +1288,18 @@ can be useful for debugging systems that incorporate Primer3.<br />
 <br />
 Except for tags with the type "interval list" each tag should only
 appear ONCE in any given input record.  This restriction is
-checked only for tags with a sequence or string value
-(<p3t>SEQUENCE_ID</p3t>, <p3t>SEQUENCE_TEMPLATE</p3t>,
+checked only for some tags with a sequence or string value: a
+second occurrence of <p3t>SEQUENCE_ID</p3t>, <p3t>SEQUENCE_TEMPLATE</p3t>,
 <p3t>SEQUENCE_PRIMER</p3t>, <p3t>SEQUENCE_PRIMER_REVCOMP</p3t>,
 <p3t>SEQUENCE_INTERNAL_OLIGO</p3t>, <p3t>SEQUENCE_OVERHANG_LEFT</p3t>,
-<p3t>SEQUENCE_OVERHANG_RIGHT</p3t>, <p3t>PRIMER_TASK</p3t> and the
-..._MUST_MATCH_... tags): a second occurrence of one of these tags
-is reported as the error "Duplicate tag". For all other tags the
-new value silently over-writes the previous value.
+<p3t>SEQUENCE_OVERHANG_RIGHT</p3t>, <p3t>SEQUENCE_START_CODON_SEQUENCE</p3t>
+or <p3t>PRIMER_TASK</p3t> is reported as the error "Duplicate tag",
+and a second <p3t>PRIMER_MISPRIMING_LIBRARY</p3t> or
+<p3t>PRIMER_INTERNAL_MISHYB_LIBRARY</p3t> in the same record is a
+fatal error. For all other tags, including the ..._MUST_MATCH_...
+tags, the new value silently over-writes the previous value. Values
+of the "interval list" tags are added to the values given before in
+the same record.
 </p>]]>
 	</text>
 </textBlock>
@@ -2206,12 +2216,18 @@ but Primer3 will continue to process additional records.<br />
   Errors in "Global" input tags are fatal because they invalidate
 the basic conditions under which primers are being picked.<br />
 <br />
-Because the laboratory detection step using internal oligos is
-independent of the PCR amplification procedure, internal oligo
-tags have defaults that are independent of the parameters that
-govern the selection of PCR primers. For example, the melting
-temperature of an oligo used for hybridization might be
-considerably lower than that used as a PCR primer.</p>]]>
+Internal oligos (hybridization probes) have their own tags
+(PRIMER_INTERNAL_...), so that they can be designed for conditions
+that differ from those of the PCR primers. By default they are
+treated as part of the same reaction as the primers: the salt, dNTP
+and DNA concentrations have the same defaults as for the primers, and
+the default melting temperature window lies above the one of the
+primers (see <p3t>PRIMER_INTERNAL_OPT_TM</p3t>). With
+--default_version=1 the old defaults are used: primers and internal
+oligos both without divalent cations and dNTPs and with the same
+melting temperature window. If internal oligos are picked together
+with primers, Primer3 prints a warning if the salt, DMSO or formamide
+settings of the internal oligos differ from those of the primers.</p>]]>
 	</text>
 </textBlock>
 <textBlock>

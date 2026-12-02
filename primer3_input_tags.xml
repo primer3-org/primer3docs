@@ -301,7 +301,10 @@ make Target regions excluded regions for internal oligos.</p>]]>
 	<description>
 <![CDATA[<p>The sequence of a left primer to check and around which to design
 right primers and optional internal oligos.  Must be a substring
-of <p3t>SEQUENCE_TEMPLATE</p3t>.</p>]]>
+of <p3t>SEQUENCE_TEMPLATE</p3t>.  The primer must have at least 6 and
+at most 36 bases; otherwise the record ends with
+<p3t>PRIMER_ERROR</p3t>.  For a primer with an overhang see the length
+limit at <p3t>SEQUENCE_OVERHANG_LEFT</p3t>.</p>]]>
 	</description>
 </tag>
 <tag>
@@ -315,7 +318,8 @@ of <p3t>SEQUENCE_TEMPLATE</p3t>.</p>]]>
 	<description>
 <![CDATA[<p>The sequence of an internal oligo to check and around which to
 design left and right primers.  Must be a substring of
-<p3t>SEQUENCE_TEMPLATE</p3t>. If
+<p3t>SEQUENCE_TEMPLATE</p3t> and have at least 6 and at most 36 bases;
+otherwise the record ends with <p3t>PRIMER_ERROR</p3t>. If
 <p3t>PRIMER_INTERNAL_REV_COMP_G_RICH</p3t>=1, the reverse complement of
 a substring is also accepted, so that an oligo printed with
 <p3t>PRIMER_INTERNAL_4_REVERSE_COMPLEMENTED</p3t>=1 can be checked
@@ -335,7 +339,10 @@ as the reverse complement,
 	<description>
 <![CDATA[<p>The sequence of a right primer to check and around which to
 design left primers and optional internal oligos.  Must be a
-substring of the reverse strand of <p3t>SEQUENCE_TEMPLATE</p3t>.</p>]]>
+substring of the reverse strand of <p3t>SEQUENCE_TEMPLATE</p3t>.  The
+primer must have at least 6 and at most 36 bases; otherwise the record
+ends with <p3t>PRIMER_ERROR</p3t>.  For a primer with an overhang see
+the length limit at <p3t>SEQUENCE_OVERHANG_LEFT</p3t>.</p>]]>
 	</description>
 </tag>
 <tag>
@@ -347,12 +354,28 @@ substring of the reverse strand of <p3t>SEQUENCE_TEMPLATE</p3t>.</p>]]>
 primer. The overhang sequences are utilized in calculating SELF_ANY,
 SELF_END, HAIRPIN, COMPL_ANY, COMPL_END, plus the _TH and _STRUCT
 versions of those outputs, as well as PRODUCT_SIZE. Internal oligos
-may not have an overhang.<br />
+may not have an overhang. If the two overhangs are complementary to
+each other (overlapping primers), COMPL_ANY of every primer pair is
+high. If it exceeds <p3t>PRIMER_PAIR_MAX_COMPL_ANY_TH</p3t> (or
+<p3t>PRIMER_PAIR_MAX_COMPL_ANY</p3t>), no pair is returned, and
+Primer3 evaluates all possible pairs before it reports this, which
+can take minutes (see the note on running time in the chapter on
+penalty calculation). Raise <p3t>PRIMER_PAIR_MAX_COMPL_ANY_TH</p3t>
+and, if needed, <p3t>PRIMER_PAIR_MAX_COMPL_END_TH</p3t> in such a case
+(or the limits without _TH).<br />
 <br />
-The length of SEQUENCE_OVERHANG_LEFT and SEQUENCE_OVERHANG_RIGHT do
-not add to the binding product size of
-<p3t>PRIMER_PRODUCT_SIZE_RANGE</p3t> or
-<p3t>PRIMER_PRODUCT_OPT_SIZE</p3t>.<br />
+The length of <p3t>SEQUENCE_OVERHANG_LEFT</p3t> and
+<p3t>SEQUENCE_OVERHANG_RIGHT</p3t> do not add to the binding product
+size of <p3t>PRIMER_PRODUCT_SIZE_RANGE</p3t> or
+<p3t>PRIMER_PRODUCT_OPT_SIZE</p3t>. An overhang may only contain the
+letters A, C, G, T and N (upper or lower case).
+<p3t>PRIMER_MAX_SIZE</p3t> plus the length of the overhang may be at
+most 60 bases. The same limit holds for the overhang plus a primer
+that is longer than <p3t>PRIMER_MAX_SIZE</p3t> and given with
+<p3t>SEQUENCE_PRIMER</p3t> or <p3t>SEQUENCE_PRIMER_REVCOMP</p3t> or by
+two forced positions (<p3t>SEQUENCE_FORCE_LEFT_START</p3t> and
+<p3t>SEQUENCE_FORCE_LEFT_END</p3t>, or the RIGHT tags). Otherwise the
+record ends with <p3t>PRIMER_ERROR</p3t>.<br />
 <br />
 The TM anG GC_PERCENT calculations will only be based on the 3'
 portion of the oligo that binds to the template.<br />
@@ -452,10 +475,18 @@ quality information (for example phred).</p>]]>
 	<dataType>int</dataType>
 	<default>-1000000</default>
 	<description>
-<![CDATA[<p>Forces the 5' end of the left primer to be at the indicated 
-position. Primers are also picked if they violate certain
-constraints. The default value indicates that the start of the left primer
-can be anywhere.</p>]]>
+<![CDATA[<p>Forces the 5' end of the left primer to be at the indicated
+position. The position must be inside
+<p3t>SEQUENCE_INCLUDED_REGION</p3t>. Primers that violate constraints
+are only picked with <p3t>PRIMER_PICK_ANYWAY</p3t>=1. If
+<p3t>SEQUENCE_FORCE_LEFT_END</p3t> is also set, the two positions
+define the primer; it must have at least 6 and at most 36 bases,
+otherwise the record ends with <p3t>PRIMER_ERROR</p3t> (with an
+overhang see also the length limit at
+<p3t>SEQUENCE_OVERHANG_LEFT</p3t>). A length outside of
+<p3t>PRIMER_MIN_SIZE</p3t> to <p3t>PRIMER_MAX_SIZE</p3t> counts as a
+violated constraint. The default value indicates that the start of
+the left primer can be anywhere.</p>]]>
 	</description>
 </tag>
 <tag>
@@ -463,10 +494,18 @@ can be anywhere.</p>]]>
 	<dataType>int</dataType>
 	<default>-1000000</default>
 	<description>
-<![CDATA[<p>Forces the 3' end of the left primer to be at the indicated 
-position. Primers are also picked if they violate certain
-constraints. The default value indicates that the end of the left primer
-can be anywhere.</p>]]>
+<![CDATA[<p>Forces the 3' end of the left primer to be at the indicated
+position. The position must be inside
+<p3t>SEQUENCE_INCLUDED_REGION</p3t>. Primers that violate constraints
+are only picked with <p3t>PRIMER_PICK_ANYWAY</p3t>=1. If
+<p3t>SEQUENCE_FORCE_LEFT_START</p3t> is also set, the two positions
+define the primer; it must have at least 6 and at most 36 bases,
+otherwise the record ends with <p3t>PRIMER_ERROR</p3t> (with an
+overhang see also the length limit at
+<p3t>SEQUENCE_OVERHANG_LEFT</p3t>). A length outside of
+<p3t>PRIMER_MIN_SIZE</p3t> to <p3t>PRIMER_MAX_SIZE</p3t> counts as a
+violated constraint. The default value indicates that the end of
+the left primer can be anywhere.</p>]]>
 	</description>
 </tag>
 <tag>
@@ -474,10 +513,18 @@ can be anywhere.</p>]]>
 	<dataType>int</dataType>
 	<default>-1000000</default>
 	<description>
-<![CDATA[<p>Forces the 5' end of the right primer to be at the indicated 
-position. Primers are also picked if they violate certain
-constraints. The default value indicates that the start of the right primer
-can be anywhere.</p>]]>
+<![CDATA[<p>Forces the 5' end of the right primer to be at the indicated
+position. The position must be inside
+<p3t>SEQUENCE_INCLUDED_REGION</p3t>. Primers that violate constraints
+are only picked with <p3t>PRIMER_PICK_ANYWAY</p3t>=1. If
+<p3t>SEQUENCE_FORCE_RIGHT_END</p3t> is also set, the two positions
+define the primer; it must have at least 6 and at most 36 bases,
+otherwise the record ends with <p3t>PRIMER_ERROR</p3t> (with an
+overhang see also the length limit at
+<p3t>SEQUENCE_OVERHANG_LEFT</p3t>). A length outside of
+<p3t>PRIMER_MIN_SIZE</p3t> to <p3t>PRIMER_MAX_SIZE</p3t> counts as a
+violated constraint. The default value indicates that the start of
+the right primer can be anywhere.</p>]]>
 	</description>
 </tag>
 <tag>
@@ -485,10 +532,18 @@ can be anywhere.</p>]]>
 	<dataType>int</dataType>
 	<default>-1000000</default>
 	<description>
-<![CDATA[<p>Forces the 3' end of the right primer to be at the indicated 
-position. Primers are also picked if they violate certain
-constraints. The default value indicates that the end of the right primer
-can be anywhere.</p>]]>
+<![CDATA[<p>Forces the 3' end of the right primer to be at the indicated
+position. The position must be inside
+<p3t>SEQUENCE_INCLUDED_REGION</p3t>. Primers that violate constraints
+are only picked with <p3t>PRIMER_PICK_ANYWAY</p3t>=1. If
+<p3t>SEQUENCE_FORCE_RIGHT_START</p3t> is also set, the two positions
+define the primer; it must have at least 6 and at most 36 bases,
+otherwise the record ends with <p3t>PRIMER_ERROR</p3t> (with an
+overhang see also the length limit at
+<p3t>SEQUENCE_OVERHANG_LEFT</p3t>). A length outside of
+<p3t>PRIMER_MIN_SIZE</p3t> to <p3t>PRIMER_MAX_SIZE</p3t> counts as a
+violated constraint. The default value indicates that the end of
+the right primer can be anywhere.</p>]]>
 	</description>
 </tag>
 
@@ -526,6 +581,17 @@ Legal values are:<br />
    provided in <p3t>SEQUENCE_PRIMER</p3t>, <p3t>SEQUENCE_INTERNAL_OLIGO</p3t> and 
    <p3t>SEQUENCE_PRIMER_REVCOMP</p3t>. It is the only task that does not
    require a sequence. However, if <p3t>SEQUENCE_TEMPLATE</p3t> is provided, it is used.
+   A primer that violates a constraint for single oligos (for example
+   <p3t>PRIMER_MAX_TM</p3t> or <p3t>PRIMER_MAX_SELF_ANY_TH</p3t>) is not
+   returned, and no pair is returned; <p3t>PRIMER_LEFT_EXPLAIN</p3t>
+   counts the reason. Set <p3t>PRIMER_PICK_ANYWAY</p3t>=1 to get such a
+   primer with all its values and the violated constraints in
+   <p3t>PRIMER_LEFT_4_PROBLEMS</p3t>. Constraints for the pair (product
+   size, target, <p3t>PRIMER_PAIR_MAX_COMPL_ANY_TH</p3t> and so on) do
+   not prevent the output of the given pair;
+   <p3t>PRIMER_PAIR_EXPLAIN</p3t> counts them. Only if the two primers
+   cannot form a product, because the left primer lies to the right of
+   the right primer, nothing is returned.
    <br />
 <br />
    <a class="p3_prop"><i>pick_primer_list</i></a><br />
@@ -544,7 +610,9 @@ Legal values are:<br />
 <br />
    Pick primers suited to sequence a region. <p3t>SEQUENCE_TARGET</p3t> can be 
    used to indicate several targets. The position of each primer is 
-   calculated for optimal sequencing results.<br />
+   calculated for optimal sequencing results.
+   <p3t>SEQUENCE_INCLUDED_REGION</p3t> cannot be used with this task; a
+   record that sets it ends with <p3t>PRIMER_ERROR</p3t>.<br />
 <br />
    <a class="p3_prop"><i>pick_cloning_primers</i></a><br />
 <br />
@@ -754,7 +822,8 @@ The match sequence must be 5 nucletides long and can contain the following lette
     V   Not T (A or G or C)
 </pre>
 <p>Any primer which will not match the entire match sequence at the 5' end will
-be discarded and not evaluated. Setting strict requirements here will result 
+be discarded and not evaluated. An unknown base (N) in the primer matches
+every letter of the match sequence. Setting strict requirements here will result 
 in low quality primers due to the high numbers of primers discarded at this 
 step.<br />
 <br />
@@ -836,7 +905,8 @@ The match sequence must be 5 nucletides long and can contain the following lette
     V   Not T (A or G or C)
 </pre>
 <p>Any primer which will not match the entire match sequence at the 3' end will
-be discarded and not evaluated. Setting strict requirements here will result
+be discarded and not evaluated. An unknown base (N) in the primer matches
+every letter of the match sequence. Setting strict requirements here will result
 in low quality primers due to the high numbers of primers discarded at this
 step.<br />
 <br />
@@ -908,12 +978,13 @@ PRIMER_PRODUCT_SIZE_RANGE or
 	<default>not set</default>
 	<description>
 <![CDATA[<p>The optimum size for the PCR product.  By default there is
-no optimum product size; the value 0 has no special meaning.
-This parameter influences primer pair
-selection only if <p3t>PRIMER_PAIR_WT_PRODUCT_SIZE_GT</p3t> or
-<p3t>PRIMER_PAIR_WT_PRODUCT_SIZE_LT</p3t> is non-0.
-It must be set if one of these weights is non-0; otherwise Primer3
-stops with an error.<br />
+no optimum product size. A value of 0 or below also means that there
+is no optimum product size. This parameter influences primer pair
+selection only if it is greater than 0 and
+<p3t>PRIMER_PAIR_WT_PRODUCT_SIZE_GT</p3t> or
+<p3t>PRIMER_PAIR_WT_PRODUCT_SIZE_LT</p3t> is non-0. With a value of 0
+or below these weights are not used. The tag must be given if one of
+these weights is non-0; otherwise Primer3 stops with an error.<br />
 Using an optimum product size will likely increase calculation time, so set this only if
 a product size near a specific value is truly important.<br />
 <br />
@@ -948,8 +1019,9 @@ PRIMER_PRODUCT_OPT_SIZE.</p>]]>
 	<dataType>int</dataType>
 	<default>18</default>
 	<description>
-<![CDATA[<p>Minimum acceptable length of a primer.  Must be greater than 0
-and less than or equal to <p3t>PRIMER_MAX_SIZE</p3t>.</p>]]>
+<![CDATA[<p>Minimum acceptable length of a primer.  Must be at least 6
+and less than or equal to <p3t>PRIMER_MAX_SIZE</p3t>; a smaller value
+is a fatal error.</p>]]>
 	</description>
 </tag>
 <tag>
@@ -1198,8 +1270,19 @@ Checks that depend on the direction of the oligo use the oligo as it
 is printed: <p3t>PRIMER_INTERNAL_MUST_MATCH_FIVE_PRIME</p3t>,
 <p3t>PRIMER_INTERNAL_MUST_MATCH_THREE_PRIME</p3t>, the 3' end in
 <p3t>PRIMER_LOWERCASE_MASKING</p3t>,
-<p3t>PRIMER_INTERNAL_MAX_SELF_END</p3t> and
-<p3t>PRIMER_INTERNAL_MAX_HAIRPIN_TH</p3t>.
+<p3t>PRIMER_INTERNAL_MAX_SELF_END</p3t> and, with the thermodynamic
+approach, <p3t>PRIMER_INTERNAL_MAX_SELF_ANY_TH</p3t>,
+<p3t>PRIMER_INTERNAL_MAX_SELF_END_TH</p3t> and
+<p3t>PRIMER_INTERNAL_MAX_HAIRPIN_TH</p3t>. The self dimer and the
+hairpin of an oligo and of its reverse complement differ in
+stability, so these values belong to the printed oligo.
+The overlap of a junction
+(<p3t>SEQUENCE_INTERNAL_OVERLAP_JUNCTION_LIST</p3t>) is always checked
+in template direction: for an oligo that is printed as reverse
+complement, <p3t>PRIMER_INTERNAL_MIN_5_PRIME_OVERLAP_OF_JUNCTION</p3t>
+applies to the left end on the template, which is the 3' end of the
+printed oligo, and <p3t>PRIMER_INTERNAL_MIN_3_PRIME_OVERLAP_OF_JUNCTION</p3t>
+to the right end.
 An oligo given in <p3t>SEQUENCE_INTERNAL_OLIGO</p3t> is not reversed
 by this rule; it is reported as it was given.</p>]]>
     </description>
@@ -1901,6 +1984,16 @@ The degree sign is printed as the html entity &amp;deg;.
 The hairpin above is printed by Primer3 as:</p>
 <pre>
 PRIMER_RIGHT_0_HAIRPIN_STRUCT=Tm: 38.3&amp;deg;C  dG: -93 cal/mol  dH: -22500 cal/mol  dS: -72 cal/mol*K\n5' CGCAAAGCACGCTU+2510\n            ||  U+2502\n        3' AGCCCU+2518\n
+</pre>
+<p>If the stem of a hairpin has a bulge or an asymmetric internal
+loop, the side with fewer unpaired bases is filled with -, as in the
+drawings of dimers, so that paired bases stand one above the other.
+For example (after the replacements):</p>
+<pre>
+Tm: 46.2&deg;C  dG: -1259 cal/mol  dH: -43900 cal/mol  dS: -137 cal/mol*K
+5' TGGGCCATTCGAT&#x2510;
+   ||||    |||  &#x2502;
+3' ACCC----AGCCC&#x2518;
 </pre>]]>
      </description>
 </tag>
@@ -2340,7 +2433,8 @@ or
                3' AGCGCTCCGGGTATCGGA 5'
 </pre>
 <p>The scoring system is as for the Maximum Complementarity
-argument. In the examples above the scores are 7.00 and 6.00
+argument. In the examples above the scores are 7.00
+(8bp bind 8x +1.0, 1bp not binding  1x -1.0 = 7.0) and 6.00
 respectively. Scores are non-negative, and a score of 0.00
 indicates that there is no reasonable 3'-anchored global
 alignment between two oligos.  In order to estimate 3'-anchored
@@ -2608,7 +2702,8 @@ last five 3' bases of a left or right primer.</p>]]>
 	<description>
 <![CDATA[<p>The maximum allowable length of a mononucleotide repeat,
 for example AAAAAA, 'GGGNNN' violates MAX_POLY_X=5. It is based on
-the worst possible case (all 3 Ns could be Gs).</p>]]>
+the worst possible case (all 3 Ns could be Gs). With a value below 1
+the check is switched off.</p>]]>
 	</description>
 </tag>
 <tag>
@@ -2670,7 +2765,12 @@ used left primer)<br /></p>]]>
 	<default>-1</default>
 	<description>
 <![CDATA[<p>Analogous to <p3t>PRIMER_MIN_LEFT_THREE_PRIME_DISTANCE</p3t>,
-but for internal primer / probe.<br /></p>]]>
+but for the internal oligo / probe. The value is only used in records
+with a <p3t>SEQUENCE_INTERNAL_OVERLAP_JUNCTION_LIST</p3t>; without a
+junction list the same internal oligo can be part of several returned
+triples. The distance is measured between the rightmost bases of the
+internal oligos on the template, also for oligos that are printed as
+reverse complement (see <p3t>PRIMER_INTERNAL_REV_COMP_G_RICH</p3t>).<br /></p>]]>
 	</description>
 </tag>
 
@@ -2723,15 +2823,19 @@ in the same input record.</p>]]>
 	<default>0</default>
 	<description>
 <![CDATA[<p>If true use primer provided in <p3t>SEQUENCE_PRIMER</p3t>, <p3t>SEQUENCE_PRIMER_REVCOMP</p3t>, 
-or <p3t>SEQUENCE_INTERNAL_OLIGO</p3t> even if it violates specific 
-constraints.</p>]]>
+or <p3t>SEQUENCE_INTERNAL_OLIGO</p3t> even if it violates specific
+constraints; the violated constraints are listed in
+<p3t>PRIMER_LEFT_4_PROBLEMS</p3t>, <p3t>PRIMER_RIGHT_4_PROBLEMS</p3t> and
+<p3t>PRIMER_INTERNAL_4_PROBLEMS</p3t>. If false, a provided primer that
+violates a constraint is not used, also with
+<p3t>PRIMER_TASK</p3t>=check_primers.</p>]]>
 	</description>
 </tag>
 
 
 <tag>
 	<tagName>PRIMER_LOWERCASE_MASKING</tagName>
-	<dataType>int</dataType>
+	<dataType>boolean</dataType>
 	<default>0</default>
 	<description>
 <![CDATA[<p>This option allows for intelligent design of primers in sequence in
@@ -2739,8 +2843,14 @@ which masked regions (for example repeat-masked regions) are
 lower-cased.  (New in v. 1.1.0, added by Maido Remm and Triinu
 Koressaar)<br />
 <br />
-A value of 1 directs Primer3 to reject primers overlapping
-lowercase a base exactly at the 3' end.<br />
+A value of 1 directs Primer3 to reject primers and internal oligos
+overlapping a lowercase base (a, c, g or t) exactly at the 3' end. For
+an internal oligo that is printed as reverse complement
+(<p3t>PRIMER_INTERNAL_REV_COMP_G_RICH</p3t>) the 3' end is its leftmost
+base on the template. Rejected oligos are counted as "lowercase masking
+of 3' end" in <p3t>PRIMER_LEFT_EXPLAIN</p3t>,
+<p3t>PRIMER_RIGHT_EXPLAIN</p3t> and
+<p3t>PRIMER_INTERNAL_EXPLAIN</p3t>.<br />
 <br />
 This property relies on the assumption that masked features
 (e.g. repeats) can partly overlap primer, but they cannot overlap
@@ -2814,7 +2924,9 @@ that used in GenBank and to which many users are accustomed) set
 this parameter to 1.  For input and output using 0-based indexing
 set this parameter to 0.  (This parameter also affects the
 indexes in the contents of the files produced when the primer
-file flag is set.)</p>]]>
+file flag is set.) The value must be between -1000000 and 1073741823;
+other values are a fatal error. Large values are possible on purpose,
+for example to work with chromosome coordinates.</p>]]>
 	</description>
 </tag>
 
@@ -2828,7 +2940,8 @@ file flag is set.)</p>]]>
 template.  A negative value means do not check.  The scoring
 system is the same as used for <p3t>PRIMER_MAX_LIBRARY_MISPRIMING</p3t>, except
 that an ambiguity code in the template is never treated as a
-consensus (see <p3t>PRIMER_LIB_AMBIGUITY_CODES_CONSENSUS</p3t>).</p>]]>
+consensus (see <p3t>PRIMER_LIB_AMBIGUITY_CODES_CONSENSUS</p3t>): it is
+scored like an N.</p>]]>
 	</description>
 </tag>
 <tag>
@@ -3000,7 +3113,8 @@ in this library rather than priming from them.</p>]]>
 	<description>
 <![CDATA[<p>If set to 1, treat ambiguity codes as if they were consensus
 codes when matching oligos to mispriming or mishyb
-libraries. For example, if this flag is set, then a C in an
+libraries. If set to 0, every ambiguity code in a library sequence is
+scored like an N, that is with -0.25 against any base. For example, if this flag is set, then a C in an
 oligo will be scored as a perfect match to an S in a library
 sequence, as will a G in the oligo. More importantly,
 though, any base in an oligo will be scored as a perfect
@@ -3103,13 +3217,20 @@ in <p3t>PRIMER_MISPRIMING_LIBRARY</p3t>.</p>]]>
 	<description>
 <![CDATA[<p>This feature helps to prevent designing primers to template 
 regions that are repetitive. Primers with more binding 
-sites tend to have higher failure rates. The masking is 
-based on statistical model, which calculates the 
-probability of failure P<sub>f</sub> as follows:</p> 
+sites tend to have higher failure rates. Primers with a masked base at
+the 3' end are rejected and counted as "lowercase masking of 3' end" in
+<p3t>PRIMER_LEFT_EXPLAIN</p3t> and <p3t>PRIMER_RIGHT_EXPLAIN</p3t>.
+Internal oligos are not masked. Lowercase letters in the template are
+not treated as masked; set <p3t>PRIMER_LOWERCASE_MASKING</p3t>=1 in
+addition to reject oligos with a lowercase base at the 3' end. The masking is
+based on statistical model, which calculates the
+probability of failure P<sub>f</sub> as follows:</p>
 <pre>P<sub>f</sub>= e<sup>m</sup> / (1 + e<sup>m</sup>),</pre>
-<p>where m = 0.1772 * K11 + 0.239 * K16 - 4.336 <br />
-and K11 and K16 are frequencies of 11-mers and 16-mers 
-in given genome. The frequencies are stored in 
+<p>where m = 0.1772 * ln(K11) + 0.239 * ln(K16) - 4.336 <br />
+and K11 and K16 are the frequencies of the 11-mer and the 16-mer at
+the 3' end of the primer in the given genome. A k-mer and its reverse
+complement are counted together; a k-mer that is not in the list
+counts as 1. The frequencies are stored in
 species-specific k-mer list files. Users can build their 
 own k-mer lists for species of interest. GenomeTester4 
 software for making properly formatted k-mer lists can be 
@@ -3122,9 +3243,14 @@ downloaded from GitHub:
 	<dataType>float</dataType>
 	<default>0.1</default>
 	<description>
-<![CDATA[<p>Cutoff value of accepted failure rate for masking 
-algorithm. Higher value gives lower stringency, meaning 
-that fewer nucleotides in target sequence is masked.</p>]]>
+<![CDATA[<p>Cutoff value of the accepted failure rate for the masking
+algorithm. A higher value gives lower stringency, meaning that fewer
+nucleotides in the target sequence are masked. The value must be
+greater than 0 and at most 1. Positions whose 11-mer and 16-mer both
+count as 1 (not in the k-mer lists, or listed with the frequency 1)
+are never masked. With the default model the lowest failure rate of
+all other positions is 0.0146, so all values below 0.0146 give the
+same mask.</p>]]>
 	</description>
 </tag>
 <tag>
@@ -3152,8 +3278,8 @@ record that uses template masking.</p>]]>
 	<dataType>int</dataType>
 	<default>0</default>
 	<description>
-<![CDATA[<p>The number of nucleotides masking algorithm should mask 
-from 3' direction.</p>]]>
+<![CDATA[<p>The number of nucleotides the masking algorithm should mask in
+3' direction. The value must be between 0 and 4967.</p>]]>
 	</description>
 </tag>
 <tag>
@@ -3161,10 +3287,15 @@ from 3' direction.</p>]]>
 	<dataType>string</dataType>
 	<default>../kmer_lists/</default>
 	<description>
-<![CDATA[<p>This tag specifies the path to the directory that 
-contains k-mer list files for masking algorithm. Required 
-for command-line execution. On web interface the species 
-is selected from drop-down menu</p>]]>
+<![CDATA[<p>This tag specifies the path to the directory that
+contains the k-mer list files for the masking algorithm (see
+<p3t>PRIMER_MASK_TEMPLATE</p3t>). If the tag is not given,
+primer3_core looks for the directory ../kmer_lists/ (relative to the
+working directory) and then for /opt/kmer_lists/. If template masking
+is switched on and no directory is found, primer3_core stops with an
+error. The directory must contain the files &lt;prefix&gt;_11.list and
+&lt;prefix&gt;_16.list, see <p3t>PRIMER_MASK_KMERLIST_PREFIX</p3t>. On
+the web interface the species is selected from a drop-down menu.</p>]]>
 	</description>
 </tag>
 <tag>
@@ -3289,8 +3420,12 @@ the penalties of the individual oligos).
 <![CDATA[<p>Non-default values are valid only for sequences with 0 or 1
 target regions.  If the primer is part of a pair that spans a
 target and overlaps the target, then multiply this value times
-the number of nucleotide positions by which the primer overlaps
-the (unique) target to get the 'position penalty'.  The effect of
+the number of nucleotide positions from the edge of the (unique)
+target to the 3' end of the primer, counting both, to get the
+'position penalty'. For a primer that starts outside of the target
+this is the number of positions by which it overlaps the target; for
+a primer that lies completely inside a long target it is larger than
+the primer length.  The effect of
 this parameter is to allow Primer3 to include overlap with the
 target as a term in the objective function.</p>]]>
 	</description>
