@@ -1966,13 +1966,18 @@ K = e^[-dG / ( R * T )]
 
 K = e^[( dS / R ) - ( dH / ( R * T ) ) ]
 
-fract = ( 1 / ( 1 + sqrt( 1 / ( ( <p3t>PRIMER_DNA_CONC</p3t> / 4000000000.0 ) * K)))) * 100
+x = ( <p3t>PRIMER_DNA_CONC</p3t> / 4000000000.0 ) * K
+fract = ( 4 * x / ( 4 * x + 1 + sqrt( 8 * x + 1 ) ) ) * 100
 </pre>
-<p>T is the annealing temperature in Kelvin. If <p3t>PRIMER_DMSO_CONC</p3t>
-or <p3t>PRIMER_FORMAMIDE_CONC</p3t> is set, T is shifted by the same
-DMSO and formamide correction that lowers the melting temperature (in
-the opposite direction), so that 50% of the primers are bound at the
-melting temperature also in this case.</p>
+<p>T is the annealing temperature in Kelvin. With
+<p3t>PRIMER_SALT_CORRECTIONS</p3t>=1, dS is the salt corrected value.
+With <p3t>PRIMER_SALT_CORRECTIONS</p3t>=0, the salt correction is
+added to the melting temperature and dS is not corrected; T is then
+shifted by this salt correction in the opposite direction. If
+<p3t>PRIMER_DMSO_CONC</p3t> or <p3t>PRIMER_FORMAMIDE_CONC</p3t> is
+set, T is shifted in the same way by the DMSO and formamide
+correction that lowers the melting temperature. So 50% of the primers
+are bound at the melting temperature in all these cases.</p>
 <p>Unfortunately, the effect of dH on the fraction of bound primers is
 depending on the temperature, while the effect of dS is not.
 Therefore, primers which do have the same melting temperature and
@@ -2051,66 +2056,188 @@ melting temperature has to be switched off.</p>
 <p3t>PRIMER_ANNEALING_TEMP</p3t> can be calculated for the situation
 where the primer and template would be at equal concentration.<br />
 <br />
-The thermodynamic parameter dG of the primer are used to calculate
-the equilibrium constant:</p>
+The binding of the primer to the template is described by its
+enthalpy dH and its entropy dS. Primer3 calculates both from the
+sequence with the nearest-neighbor parameters selected by
+<p3t>PRIMER_TM_FORMULA</p3t>, as for the melting temperature. Both are
+negative: binding releases heat, and the bound strands are less free
+to move. dH and dS are assumed not to depend on the temperature. From
+them follows the free energy of binding dG at the temperature T, and
+from dG the equilibrium constant K:</p>
 <pre>
-   R = 1.9872
+   R = 1.987
    T = (<p3t>PRIMER_ANNEALING_TEMP</p3t>) + 273.15
    dG = dH - T * dS
    K = e^[-dG / ( R * T )]
+</pre>
+<p>R is the gas constant in cal/(mol K), T is the temperature in Kelvin,
+dH is in cal/mol and dS in cal/(mol K). The equation for dG is the
+definition of the free energy. The equation for K is the relation
+dG = -R * T * ln K between free energy and equilibrium constant,
+solved for K. K is in l/mol.<br />
+<br />
+To calculate K directly from dH and dS, dG is inserted into the
+exponent. The minus sign is applied to both terms in the bracket, the
+fraction is split into two fractions, and T cancels in the second
+one:</p>
+<pre>
+   -dG / ( R * T ) = -( dH - T * dS ) / ( R * T )
+                   = ( -dH + T * dS ) / ( R * T )
+                   = -dH / ( R * T ) + ( T * dS ) / ( R * T )
+                   = ( dS / R ) - ( dH / ( R * T ) )
+
    K = e^[( dS / R ) - ( dH / ( R * T ) ) ]
 </pre>
 <p>The equilibrium constant for the reaction is based on the
-concentration of primer [A], template[B] and primer bound to template
-[AB]:</p>
+concentration of free primer [A], free template [B] and primer bound
+to template [AB]:</p>
 <pre>
    A + B <==> AB
 
    K = c[AB] / ( c[A] * c[B] )
 </pre>
-<p>c[AB] of this equation is the "empirically determined", the molar
-concentration of each annealing oligo over the course the PCR. It is
-provided in PRIMER_DNA_CONC.<br />
-c[A] is the molar concentration of oligos in the initial reaction
-mix.<br />
-c[B] is the molar concentration of template in the initial reaction
-mix.<br />
+<p>c[A] is the molar concentration of the primer that is not bound.<br />
+c[B] is the molar concentration of the template that is not bound.<br />
+c[AB] is the molar concentration of the primer bound to the template.<br />
+<br />
+These three concentrations are not known in advance, they are the
+result of the calculation. What is given is the amount of DNA: C is
+the molar concentration of primer and template together, bound or
+not. As for the melting temperature, the "empirically determined"
+concentration provided in <p3t>PRIMER_DNA_CONC</p3t> is used for C.<br />
 <br />
 The molar concentration of template in a PCR reaction is usually not
 known and low. The molar concentration of oligos is high. Therefore
 the fraction of primers bound is calculated for a situation, where
-primer and template are at an equal concentration. This simplifies
-the equation:</p>
+primer and template are at an equal concentration, C / 2 each. Every
+primer and every template is either free or bound, so for each of
+them the free and the bound concentration add up to C / 2:</p>
+<pre>
+   c[A] + c[AB] = C / 2
+   c[B] + c[AB] = C / 2
+</pre>
+<p>Both equations have the same right side and the same c[AB], so
+c[A] and c[B] are equal: there is as much free primer as free
+template. In the equation for K, c[B] can therefore be replaced by
+c[A]:</p>
 <pre>
    c[A] = c[B]
    K = c[AB] / ( c[A] * c[A] )
 </pre>
-<p>The faction of primers bound to a template can be calculated:</p>
+<p>The fraction of primers bound to a template is the bound primer
+divided by all primer, free and bound. By the first of the two
+equations above, all primer together is C / 2:</p>
 <pre>
    frac = c[AB] / ( c[A] + c[AB] )
-
-   c[A] = ( 1 / frac - 1 ) * c[AB]
-
-   K = c[AB] / ( c[A] * c[A] )
-
-   K = c[AB] / [ ( 1 / frac - 1 ) * c[AB] * ( 1 / frac - 1 ) * c[AB] ]
-
-   K = 1 / [ ( 1 / frac - 1 ) ^ 2 * c[AB] ]
-
-   ( 1 / frac - 1 ) ^ 2 = 1 / ( K * c[AB] )
-
-   1 / frac - 1 = sqrt[ 1 / ( K * c[AB] ) ]
-
-   frac = 1 / ( 1 + sqrt[ 1 / ( K * c[AB] ) ] )
+   frac = c[AB] / ( C / 2 )
 </pre>
-<p>As the fraction should be in percent and the PRIMER_DNA_CONC is in
-nanomolar, the final calculation is for symmetrical oligos:</p>
+<p>The aim is an equation in which frac is the only unknown. For this,
+both concentrations in the equation for K are written with frac.
+Solving the last line for c[AB] gives the bound primer, and the free
+primer is the rest of C / 2:</p>
 <pre>
-   fract = ( 1 / ( 1 + sqrt( 1 / ( ( PRIMER_DNA_CONC / 1000000000.0 ) * K)))) * 100
+   c[AB] = frac * C / 2
+   c[A] = C / 2 - c[AB] = ( 1 - frac ) * C / 2
 </pre>
-<p>and for unsymmetrical oligos:</p>
+<p>Both are inserted into the equation for K:</p>
 <pre>
-   fract = ( 1 / ( 1 + sqrt( 1 / ( ( PRIMER_DNA_CONC / 4000000000.0 ) * K)))) * 100
+   K = c[AB] / ( c[A] * c[A] )                                                        | insert c[AB] and c[A]
+   K = ( frac * C / 2 )   / [   ( 1 - frac ) * C / 2   *   ( 1 - frac ) * C / 2   ]   | multiply out the denominator
+   K = ( frac * C / 2 )   / [   ( 1 - frac ) ^ 2   *   (C ^ 2) / 4   ]                | numerator and denominator * 4
+   K = ( 2 * frac * C )   / [   ( 1 - frac ) ^ 2   *   C ^ 2   ]                      | cancel C
+   K = ( 2 * frac)        / [   ( 1 - frac ) ^ 2   *   C ]                            | * ( 1 - frac ) ^ 2 / K
+   ( 1 - frac ) ^ 2 = 2 * frac / ( K * C )
+</pre>
+<p>K and C only appear as the product K * C. To keep the next steps
+short, x = K * C / 4 is used, so K * C = 4 * x:</p>
+<pre>
+   ( 1 - frac ) ^ 2 = 2 * frac / ( 4 * x )                    | cancel 2
+   ( 1 - frac ) ^ 2 = frac / ( 2 * x )                        | * 2 * x
+   2 * x * ( 1 - frac ) ^ 2 = frac                            | ( 1 - frac ) ^ 2 = 1 - 2 * frac + frac ^ 2
+   2 * x * ( 1 - 2 * frac + frac ^ 2 ) = frac                 | - frac
+   2 * x * ( 1 - 2 * frac + frac ^ 2 ) - frac = 0             | multiply out
+   2 * x  -  4 * x * frac  +  2 * x * frac ^ 2  -  frac = 0   | sort by powers of frac
+   2 * x * frac ^ 2 - ( 4 * x + 1 ) * frac + 2 * x = 0
+</pre>
+<p>The formula for the solutions of a quadratic equation has the term
+( 4 * x + 1 ) ^ 2 - 4 * 2 * x * 2 * x = 8 * x + 1 under the square
+root. This gives two solutions:</p>
+<pre>
+   frac = [ 4 * x + 1 + sqrt( 8 * x + 1 ) ] / ( 4 * x )
+   frac = [ 4 * x + 1 - sqrt( 8 * x + 1 ) ] / ( 4 * x )
+</pre>
+<p>The first solution is always larger than 1 and cannot be a fraction.
+The second one is between 0 and 1, because sqrt( 8 * x + 1 ) is
+larger than 1 and smaller than 4 * x + 1. It is the fraction bound.<br />
+<br />
+For very small x, 4 * x + 1 and sqrt( 8 * x + 1 ) are almost equal,
+and the difference of two almost equal numbers loses precision in a
+computer. The calculation therefore uses a form without this
+difference, with m = 4 * x + 1 + sqrt( 8 * x + 1 ):</p>
+<pre>
+   frac = [ 4 * x + 1 - sqrt( 8 * x + 1 ) ] / ( 4 * x )           | numerator and denominator * m
+   frac = [ 4 * x + 1 - sqrt( 8 * x + 1 ) ] * m / ( 4 * x * m )   | ( a - b ) * ( a + b ) = a ^ 2 - b ^ 2
+   frac = [ ( 4 * x + 1 ) ^ 2 - ( 8 * x + 1 ) ] / ( 4 * x * m )   | multiply out the numerator
+   frac = 16 * x ^ 2 / ( 4 * x * m )                              | cancel 4 * x
+   frac = 4 * x / m                                               | insert m
+   frac = 4 * x / [ 4 * x + 1 + sqrt( 8 * x + 1 ) ]
+</pre>
+<p>At the melting temperature half of the primers are bound. With
+frac = 0.5 the equation ( 1 - frac ) ^ 2 = frac / ( 2 * x ) becomes
+0.25 = 0.25 / x, so x = 1 and K = 4 / C. Inserting K from above,
+taking the logarithm and solving for T gives the formula for the
+melting temperature at the beginning of this chapter:</p>
+<pre>
+   e^[( dS / R ) - ( dH / ( R * T ) ) ] = 4 / C
+   ( dS / R ) - ( dH / ( R * T ) ) = ln ( 4 / C ) = - ln ( C / 4 )
+   dH / T = dS + R * ln ( C / 4 )
+   Tm = dH / ( dS + R * ln ( C / 4 ) )
+</pre>
+<p>So 50% of the primers are bound at the melting temperature. Below
+it K is larger, because dH is negative, and more primers are bound;
+above it fewer.<br />
+<br />
+As the fraction should be in percent and the PRIMER_DNA_CONC is in
+nanomolar (C = PRIMER_DNA_CONC / 1000000000.0 in mol/l and
+x = K * C / 4), the final calculation is for unsymmetrical oligos:</p>
+<pre>
+   x = ( PRIMER_DNA_CONC / 4000000000.0 ) * K
+   fract = ( 4 * x / ( 4 * x + 1 + sqrt( 8 * x + 1 ) ) ) * 100
+</pre>
+<p>Symmetrical oligos are self-complementary: the oligo is identical to
+its reverse complement, so two copies of the same oligo form the
+duplex [AA]. Such oligos are irrelevant for PCR, as they form
+catastrophic secondary structures. The calculation is shown here for
+completeness. There is only one kind of strand, C is its molar
+concentration, and every duplex contains two strands:</p>
+<pre>
+   A + A <==> AA
+   K = c[AA] / ( c[A] * c[A] )
+   c[A] + 2 * c[AA] = C
+</pre>
+<p>The fraction bound is the share of the strands that are in a duplex.
+As above, it is solved for c[AA], and the free strands are the rest
+of C:</p>
+<pre>
+   frac = 2 * c[AA] / C
+   c[AA] = frac * C / 2
+   c[A] = C - 2 * c[AA] = ( 1 - frac ) * C
+</pre>
+<p>Inserted into the equation for K, the denominator is
+( 1 - frac ) ^ 2 * C ^ 2, and one factor C cancels against the
+numerator. Then the equation is solved for ( 1 - frac ) ^ 2 as
+above:</p>
+<pre>
+   K = ( frac * C / 2 ) / [ ( 1 - frac ) * C * ( 1 - frac ) * C ]
+   K = frac / [ 2 * ( 1 - frac ) ^ 2 * C ]
+   ( 1 - frac ) ^ 2 = frac / ( 2 * K * C )
+</pre>
+<p>This is the equation ( 1 - frac ) ^ 2 = frac / ( 2 * x ) from above,
+only with x = K * C instead of x = K * C / 4. It has the same
+solution, so the final calculation for symmetrical oligos is:</p>
+<pre>
+   x = ( PRIMER_DNA_CONC / 1000000000.0 ) * K
+   fract = ( 4 * x / ( 4 * x + 1 + sqrt( 8 * x + 1 ) ) ) * 100
 </pre>
 <p>with</p>
 <pre>
