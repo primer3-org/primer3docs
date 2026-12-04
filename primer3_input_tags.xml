@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<primer3Doc version="1.0">
+<primer3Doc version="1.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="primer3_doc_schema.xsd">
 <!--
 Copyright (c) 1996,1997,1998,1999,2000,2001,2004,2006,2007,2008,2009,2010,
               2011,2012
@@ -132,12 +132,11 @@ polymorphism, or an exon for resequencing.  The value should be a space-separate
 <i>&lt;start&gt;</i>,<i>&lt;length&gt;</i>
 </pre>
 <p>pairs where <a class="p3_prop"><i>&lt;start&gt;</i></a> is the index of the first base of a
-target, and <a class="p3_prop"><i>&lt;length&gt;</i></a> is its length.</p>]]>
-<br />
+target, and <a class="p3_prop"><i>&lt;length&gt;</i></a> is its length.<br />
 <br />
 See also <p3t>PRIMER_INSIDE_PENALTY</p3t>, <p3t>PRIMER_OUTSIDE_PENALTY</p3t>.
 Has a different meaning when <p3t>PRIMER_TASK</p3t>=pick_sequencing_primers.
-See <p3t>PRIMER_TASK</p3t> for more information.
+See <p3t>PRIMER_TASK</p3t> for more information.</p>]]>
 	</description>
 </tag>
 <tag>
@@ -798,8 +797,9 @@ See details in <p3t>SEQUENCE_OVERLAP_JUNCTION_LIST</p3t>.
 	<dataType>ambiguous nucleotide sequence</dataType>
 	<default>empty</default>
 	<description>
-<![CDATA[<p>Discards all primers which do not match this match sequence at the 5' end. 
-(New in v. 2.3.6, added by A. Untergasser.)<br />
+<![CDATA[<p>Discards all primers which do not match this match sequence at the 5' end.
+An empty value, the default, means that the tag is not set and no primer
+is discarded. (New in v. 2.3.6, added by A. Untergasser.)<br />
 <br />
 The match sequence must be 5 nucletides long and can contain the following letters:</p>
 <pre>
@@ -884,7 +884,8 @@ flourochromes.
 	<description>
 <![CDATA[<p>Discards all primers which do not match this match sequence at the 3' end. Similar
 parameter to <p3t>PRIMER_MUST_MATCH_FIVE_PRIME</p3t>, but limits the 3' end.
-(New in v. 2.3.6, added by A. Untergasser.)<br />
+An empty value, the default, means that the tag is not set and no primer
+is discarded. (New in v. 2.3.6, added by A. Untergasser.)<br />
 <br />
 The match sequence must be 5 nucletides long and can contain the following letters:</p>
 <pre>
@@ -977,14 +978,13 @@ PRIMER_PRODUCT_SIZE_RANGE or
 	<dataType>int</dataType>
 	<default>not set</default>
 	<description>
-<![CDATA[<p>The optimum size for the PCR product.  By default there is
-no optimum product size. A value of 0 or below also means that there
-is no optimum product size. This parameter influences primer pair
-selection only if it is greater than 0 and
-<p3t>PRIMER_PAIR_WT_PRODUCT_SIZE_GT</p3t> or
-<p3t>PRIMER_PAIR_WT_PRODUCT_SIZE_LT</p3t> is non-0. With a value of 0
-or below these weights are not used. The tag must be given if one of
-these weights is non-0; otherwise Primer3 stops with an error.<br />
+<![CDATA[<p>The optimum size for the PCR product. By default the tag is not
+set and there is no optimum product size; an empty value means the
+same. A value of 0 or below also means that there is no optimum
+product size. This parameter influences primer pair selection only if
+it is greater than 0 and <p3t>PRIMER_PAIR_WT_PRODUCT_SIZE_GT</p3t> or
+<p3t>PRIMER_PAIR_WT_PRODUCT_SIZE_LT</p3t> is non-0. Without an optimum
+these weights are ignored.<br />
 Using an optimum product size will likely increase calculation time, so set this only if
 a product size near a specific value is truly important.<br />
 <br />
@@ -1149,12 +1149,13 @@ valid.</p>]]>
 <tag>
 	<tagName>PRIMER_OPT_GC_PERCENT</tagName>
 	<dataType>float</dataType>
-	<default>not set</default>
+	<default>-1.0</default>
 	<description>
-<![CDATA[<p>Optimum GC percent.  This parameter influences primer selection only if
+<![CDATA[<p>Optimum GC percent. A negative value, such as the default, means
+that the tag is not set: there is no optimum. This parameter influences
+primer selection only if it is 0 or more and
 <p3t>PRIMER_WT_GC_PERCENT_GT</p3t> or <p3t>PRIMER_WT_GC_PERCENT_LT</p3t> are non-0.
-It has no default value and must be set if one of these weights is non-0;
-otherwise Primer3 stops with an error.</p>]]>
+Without an optimum these weights are ignored.</p>]]>
 	</description>
 </tag>
 <tag>
@@ -1164,7 +1165,7 @@ otherwise Primer3 stops with an error.</p>]]>
 		<version>3.0</version>
 	</oldTag>
 	<dataType>float</dataType>
-	<default>not set</default>
+	<default>-1.0</default>
 	<description>
 <![CDATA[<p>Equivalent parameter of <p3t>PRIMER_OPT_GC_PERCENT</p3t> for the internal oligo.</p>]]>
 	</description>
@@ -1318,8 +1319,7 @@ oligo.</p>]]>
 	<dataType>float</dataType>
 	<default>63.0</default>
 	<description>
-<![CDATA[<p>Equivalent parameter of <p3t>PRIMER_MIN_TM</p3t> for the internal oligo.
-With --default_version=1 the default is 57.0.</p>]]>
+<![CDATA[<p>Equivalent parameter of <p3t>PRIMER_MIN_TM</p3t> for the internal oligo.</p>]]>
 	</description>
 </tag>
 <tag>
@@ -1344,7 +1344,7 @@ information.</p>]]>
 	<default>66.0</default>
 	<description>
 <![CDATA[<p>Equivalent parameter of <p3t>PRIMER_OPT_TM</p3t> for the internal oligo.
-With --default_version=1 the default is 60.0. The default Tm window of
+The default Tm window of
 the internal oligo (63.0 to 69.0) lies above the one of the primers
 (57.0 to 63.0), because hybridization probes should melt at a higher
 temperature than the primers.</p>]]>
@@ -1368,8 +1368,7 @@ oligo.</p>]]>
 	<dataType>float</dataType>
 	<default>69.0</default>
 	<description>
-<![CDATA[<p>Equivalent parameter of <p3t>PRIMER_MAX_TM</p3t> for the internal oligo.
-With --default_version=1 the default is 63.0.</p>]]>
+<![CDATA[<p>Equivalent parameter of <p3t>PRIMER_MAX_TM</p3t> for the internal oligo.</p>]]>
 	</description>
 </tag>
 <tag>
@@ -1446,15 +1445,15 @@ see the documentation on <p3t>PRIMER_PRODUCT_MAX_TM</p3t> for details.</p>]]>
 <tag>
 	<tagName>PRIMER_PRODUCT_OPT_TM</tagName>
 	<dataType>float</dataType>
-	<default>not set</default>
+	<default>-1.0</default>
 	<description>
-<![CDATA[<p>The optimum melting temperature for the PCR product. By default
-there is no optimum temperature; the value 0 has no special meaning.
-This parameter influences primer pair selection only if
-<p3t>PRIMER_PAIR_WT_PRODUCT_TM_GT</p3t> or
+<![CDATA[<p>The optimum melting temperature for the PCR product. A negative
+value, such as the default, means that the tag is not set: there is no
+optimum temperature. The value 0 has no special meaning.
+This parameter influences primer pair selection only if it is 0 or
+more and <p3t>PRIMER_PAIR_WT_PRODUCT_TM_GT</p3t> or
 <p3t>PRIMER_PAIR_WT_PRODUCT_TM_LT</p3t> is non-0.
-It must be set if one of these weights is non-0; otherwise Primer3
-stops with an error.</p>]]>
+Without an optimum these weights are ignored.</p>]]>
 	</description>
 </tag>
 <tag>
@@ -1684,7 +1683,6 @@ set tag <p3t>PRIMER_DNTP_CONC</p3t> to specify the concentration of dNTPs.
 	<default>1.5</default>
 	<description>
 <![CDATA[<p>Equivalent parameter of <p3t>PRIMER_SALT_DIVALENT</p3t> for the internal oligo.
-With --default_version=1 the default is 0.0.
 Internal oligos and primers are usually in the same reaction. If
 internal oligos are picked together with primers and
 <p3t>PRIMER_INTERNAL_SALT_MONOVALENT</p3t>,
@@ -1722,7 +1720,6 @@ See <p3t>PRIMER_SALT_DIVALENT</p3t>.</p>]]>
 	<default>0.6</default>
 	<description>
 <![CDATA[<p>Parameter for internal oligos analogous to <p3t>PRIMER_DNTP_CONC</p3t>.
-With --default_version=1 the default is 0.0.
 Internal oligos and primers are usually in the same reaction. If
 internal oligos are picked together with primers and
 <p3t>PRIMER_INTERNAL_SALT_MONOVALENT</p3t>,
@@ -2005,9 +2002,11 @@ Tm: 46.2&deg;C  dG: -1259 cal/mol  dH: -43900 cal/mol  dS: -137 cal/mol*K
 <![CDATA[<p>This tag specifies the path to a directory that contains all the
 parameter files used by the thermodynamic approach (the *.ds and *.dh
 files, as in the directory <i>primer3_config</i> of the distribution).
-If this tag is not set, Primer3 uses the parameters that are compiled
-into the program; no directory is searched. Once set, the loaded
-parameters are used for all following records.</p>
+If this tag is not set or empty, Primer3 uses the parameters that are
+compiled into the program; no directory is searched. Once set, the
+loaded parameters are used for all following records, until a record
+sets the tag to an empty value; from then on the compiled-in parameters
+are used again.</p>
 <p>The *.dh files hold the enthalpies (cal/mol), the *.ds files the
 entropies (cal/(mol K)). The values are read by their position; the
 labels in the first column only help the reader. Each file names its
@@ -2089,7 +2088,9 @@ use it for primer design.</li>
 <![CDATA[<p>The annealing temperature (Celsius) used in the PCR reaction. Usually
 it is chosen up to 10°C below the melting temperature of the primers. If provided,
 Primer3 will calculate the fraction of primers bound at the provided annealing
-temperature for each oligo. By default not active, see 
+temperature for each oligo. A value of 0 or below switches the calculation
+off. Values above 100 are a fatal error, and so is a value above 0 together
+with <p3t>PRIMER_SALT_CORRECTIONS</p3t>=2. By default not active, see
 <a href="#primerBinding">"GENERAL THOUGHTS ON PRIMER BINDING"</a> for more 
 details.</p>]]>
 	</description>
@@ -2119,7 +2120,9 @@ details.</p>]]>
 	<default>97.0</default>
 	<description>
 <![CDATA[<p>Optimum fraction of primer bound at <p3t>PRIMER_ANNEALING_TEMP</p3t>
-for a primer oligo in percent. By default not active, see 
+for a primer oligo in percent. It must lie between <p3t>PRIMER_MIN_BOUND</p3t>
+and <p3t>PRIMER_MAX_BOUND</p3t>; other values are a fatal error, also if
+<p3t>PRIMER_ANNEALING_TEMP</p3t> is not set. By default not active, see
 <a href="#primerBinding">"GENERAL THOUGHTS ON PRIMER BINDING"</a> for more 
 details.</p>]]>
 	</description>
@@ -2618,7 +2621,7 @@ primer hairpin structure value as in <p3t>PRIMER_INTERNAL_MAX_HAIRPIN_TH</p3t>.<
 <tag>
 	<tagName>PRIMER_MAX_END_STABILITY</tagName>
 	<dataType>float, 999.9999</dataType>
-	<default>100.0</default>
+	<default>4.2</default>
 	<description>
 <![CDATA[<p>The maximum stability for the last five 3' bases of a left or
 right primer.  Bigger numbers mean more stable 3' ends.  The
@@ -2635,7 +2638,21 @@ are 6.86 kcal/mol (GCGCG) and 0.86 kcal/mol (TATAT) respectively.<br />
 If the table of thermodynamic parameters suggested by 
 <a href="http://dx.doi.org/10.1073/pnas.83.11.3746">Breslauer et al. 1986, 10.1073/pnas.83.11.3746</a> is used the deltaG 
 values for the most stable and for the most labile 5mer are 
-13.4 kcal/mol (GCGCG) and 4.6 kcal/mol (TATAC) respectively.]]>
+13.4 kcal/mol (GCGCG) and 4.6 kcal/mol (TATAC) respectively.<br />
+<br />
+The default 4.2 suits the SantaLucia table
+(<p3t>PRIMER_TM_FORMULA</p3t>=1, the default): it rejects every primer
+with 4 or 5 G or C among its last five bases, none with 2 or fewer, and
+the more stable ones with 3. With the Breslauer table every 5mer is more
+stable than 4.2, so every primer is rejected; there a value of about 9.0
+has the same effect.<br />
+<br />
+If left or right primers are picked, Primer3 prints a warning
+(<p3t>PRIMER_WARNING</p3t>) when the value is not below the most stable
+5mer of the selected table, because then it has no effect, or when it
+is below the most labile 5mer, because then it rejects every primer. A
+value of 100 or more (the default before release 3.0.0) turns the check
+off without a warning.</p>]]>
 	</description>
 </tag>
 <tag>
@@ -2701,9 +2718,11 @@ last five 3' bases of a left or right primer.</p>]]>
 	<default>5</default>
 	<description>
 <![CDATA[<p>The maximum allowable length of a mononucleotide repeat,
-for example AAAAAA, 'GGGNNN' violates MAX_POLY_X=5. It is based on
-the worst possible case (all 3 Ns could be Gs). With a value below 1
-the check is switched off.</p>]]>
+for example AAAAAA. An N counts as any base, wherever it stands:
+'GGGNNN', 'NNNGGG' and 'NGGGNN' all violate MAX_POLY_X=5, because all
+Ns could be Gs (the worst possible case). An N between two different
+bases counts for both of them. With a value below 1 the check is
+switched off.</p>]]>
 	</description>
 </tag>
 <tag>
@@ -2723,7 +2742,7 @@ the check is switched off.</p>]]>
 <tag>
 	<tagName>PRIMER_MIN_LEFT_THREE_PRIME_DISTANCE</tagName>
 	<dataType>int</dataType>
-	<default>-1</default>
+	<default>3</default>
 	<description>
 <![CDATA[<p>When returning multiple primer pairs,
 the minimum number of base pairs between the 3' ends of
@@ -2738,7 +2757,10 @@ are acceptable and have special interpretations:
 <br />
 -1 indicates that a given left primer can appear in
 multiple primer pairs returned by Primer3. 
-This is the default behavior.
+This was the default before release 3.0.0. With the default 3 the 3'
+ends of the left primers of the returned pairs are at least 3 bases
+apart, so the pairs are alternatives and not mostly the same primers
+shifted by a base.
 
 <br />
 <br />
@@ -2777,7 +2799,7 @@ reverse complement (see <p3t>PRIMER_INTERNAL_REV_COMP_G_RICH</p3t>).<br /></p>]]
 <tag>
 	<tagName>PRIMER_MIN_RIGHT_THREE_PRIME_DISTANCE</tagName>
 	<dataType>int</dataType>
-	<default>-1</default>
+	<default>3</default>
 	<description>
 <![CDATA[<p>Analogous to <p3t>PRIMER_MIN_LEFT_THREE_PRIME_DISTANCE</p3t>,
 but for right primers.<br /></p>]]>
@@ -2787,14 +2809,16 @@ but for right primers.<br /></p>]]>
 <tag>
 	<tagName>PRIMER_MIN_THREE_PRIME_DISTANCE</tagName>
 	<dataType>int</dataType>
-	<default>-1</default>
+	<default>not set</default>
 	<description>
 <![CDATA[<p>A "convenience" tag that simultaneously
 sets
 <p3t>PRIMER_MIN_LEFT_THREE_PRIME_DISTANCE</p3t>,
 <p3t>PRIMER_INTERNAL_MIN_THREE_PRIME_DISTANCE</p3t>
 and
-<p3t>PRIMER_MIN_RIGHT_THREE_PRIME_DISTANCE</p3t>
+<p3t>PRIMER_MIN_RIGHT_THREE_PRIME_DISTANCE</p3t>.
+It has no value of its own: without it the three tags keep their own
+defaults (3 for left and right primers, -1 for internal oligos).
 <br />
 <br />
 For example</p>
@@ -2865,7 +2889,7 @@ do not overlap the 3'-end of primer.</p>]]>
 <tag>
 	<tagName>PRIMER_EXPLAIN_FLAG</tagName>
 	<dataType>int</dataType>
-	<default>0</default>
+	<default>1</default>
 	<description>
 <![CDATA[<p>If this flag is 1 or 2, produce <p3t>PRIMER_LEFT_EXPLAIN</p3t>,
 <p3t>PRIMER_RIGHT_EXPLAIN</p3t>, <p3t>PRIMER_INTERNAL_EXPLAIN</p3t> and/or
@@ -2898,13 +2922,19 @@ pair search reaches.</p>]]>
 <tag>
 	<tagName>PRIMER_LIBERAL_BASE</tagName>
 	<dataType>boolean</dataType>
-	<default>0</default>
+	<default>1</default>
 	<description>
 <![CDATA[<p>This parameter provides a quick-and-dirty way to get Primer3 to
 accept IUB / IUPAC codes for ambiguous bases (i.e. by changing
 all unrecognized bases to N).  If you wish to include an
 ambiguous base in an oligo, you must set <p3t>PRIMER_MAX_NS_ACCEPTED</p3t> to a
 1 (non-0) value.<br />
+<br />
+With 1 (the default since release 3.0.0) Primer3 prints the warning
+"Unrecognized base in input sequence" (<p3t>PRIMER_WARNING</p3t>) and
+picks primers. With 0 the same message is an error for the record
+(<p3t>PRIMER_ERROR</p3t>), and no primers are picked for it. Only the
+region given by <p3t>SEQUENCE_INCLUDED_REGION</p3t> is checked.<br />
 <br />
 Perhaps '-' and '* ' should be squeezed out rather than changed
 to 'N', but currently they simply get converted to N's.  The authors
@@ -2934,14 +2964,16 @@ for example to work with chromosome coordinates.</p>]]>
 <tag>
 	<tagName>PRIMER_MAX_TEMPLATE_MISPRIMING</tagName>
 	<dataType>decimal, 9999.99</dataType>
-	<default>-100.00</default>
+	<default>12.00</default>
 	<description>
 <![CDATA[<p>The maximum allowed similarity to ectopic sites in the
 template.  A negative value means do not check.  The scoring
 system is the same as used for <p3t>PRIMER_MAX_LIBRARY_MISPRIMING</p3t>, except
 that an ambiguity code in the template is never treated as a
 consensus (see <p3t>PRIMER_LIB_AMBIGUITY_CODES_CONSENSUS</p3t>): it is
-scored like an N.</p>]]>
+scored like an N. The check aligns each primer that comes into question
+for a pair with the whole template; for long templates with many
+repeats this can take long, and a negative value turns it off.</p>]]>
 	</description>
 </tag>
 <tag>
@@ -2963,7 +2995,7 @@ a reasonable choice if <p3t>PRIMER_MIN_TM</p3t> is 57.0.
 <tag>
 	<tagName>PRIMER_PAIR_MAX_TEMPLATE_MISPRIMING</tagName>
 	<dataType>decimal, 9999.99</dataType>
-	<default>-100.00</default>
+	<default>24.00</default>
 	<description>
 <![CDATA[<p>The maximum allowed summed similarity of both primers to
 ectopic sites in the template (with the two primers in an
@@ -3179,7 +3211,8 @@ is computed.</p>]]>
 	<default>0.0</default>
 	<description>
 <![CDATA[<p>Penalty for a single primer binding to any single sequence 
-in <p3t>PRIMER_MISPRIMING_LIBRARY</p3t>.</p>]]>
+in <p3t>PRIMER_MISPRIMING_LIBRARY</p3t>. Without a library the weight
+has no effect, and Primer3 prints a warning (<p3t>PRIMER_WARNING</p3t>).</p>]]>
 	</description>
 </tag>
 <tag>
@@ -3204,7 +3237,8 @@ in <p3t>PRIMER_MISPRIMING_LIBRARY</p3t>.</p>]]>
 	<default>0.0</default>
 	<description>
 <![CDATA[<p>Penalty for a primer pair binding to any single sequence 
-in <p3t>PRIMER_MISPRIMING_LIBRARY</p3t>.</p>]]>
+in <p3t>PRIMER_MISPRIMING_LIBRARY</p3t>. Without a library the weight
+has no effect, and Primer3 prints a warning (<p3t>PRIMER_WARNING</p3t>).</p>]]>
 	</description>
 </tag>
 
@@ -3285,13 +3319,15 @@ record that uses template masking.</p>]]>
 <tag>
 	<tagName>PRIMER_MASK_KMERLIST_PATH</tagName>
 	<dataType>string</dataType>
-	<default>../kmer_lists/</default>
+	<default>empty</default>
 	<description>
 <![CDATA[<p>This tag specifies the path to the directory that
 contains the k-mer list files for the masking algorithm (see
-<p3t>PRIMER_MASK_TEMPLATE</p3t>). If the tag is not given,
+<p3t>PRIMER_MASK_TEMPLATE</p3t>). If the tag is not given or empty,
 primer3_core looks for the directory ../kmer_lists/ (relative to the
-working directory) and then for /opt/kmer_lists/. If template masking
+working directory) and then for /opt/kmer_lists/. A record can set an
+empty value to return to this search after an earlier record has set a
+directory. If template masking
 is switched on and no directory is found, primer3_core stops with an
 error. The directory must contain the files &lt;prefix&gt;_11.list and
 &lt;prefix&gt;_16.list, see <p3t>PRIMER_MASK_KMERLIST_PREFIX</p3t>. On
@@ -3365,7 +3401,9 @@ of <p3t>PRIMER_MIN_QUALITY</p3t> and <p3t>PRIMER_MIN_END_QUALITY</p3t>).</p>]]>
 	<dataType>float</dataType>
 	<default>0.0</default>
 	<description>
-<![CDATA[<p>Penalty weight for the sequence quality of the primer.</p>]]>
+<![CDATA[<p>Penalty weight for the sequence quality of the primer.
+Without <p3t>SEQUENCE_QUALITY</p3t> the weight has no effect, and
+Primer3 prints a warning (<p3t>PRIMER_WARNING</p3t>).</p>]]>
 	</description>
 </tag>
 <tag>
@@ -3409,7 +3447,9 @@ the penalties of the individual oligos).
 	<dataType>float</dataType>
 	<default>0.0</default>
 	<description>
-<![CDATA[<p>Penalty factor for the internal oligo added to the pair penalty.</p>]]>
+<![CDATA[<p>Penalty factor for the internal oligo added to the pair penalty.
+If no internal oligo is picked, the weight has no effect, and Primer3
+prints a warning (<p3t>PRIMER_WARNING</p3t>).</p>]]>
 	</description>
 </tag>
 <tag>
@@ -3515,9 +3555,9 @@ primer. The penalty is this weight times
 <p3t>SEQUENCE_QUALITY</p3t> value of the five 3' bases).
 This lowest value is printed as
 <p3t>PRIMER_LEFT_4_MIN_END_SEQ_QUALITY</p3t> and
-<p3t>PRIMER_RIGHT_4_MIN_END_SEQ_QUALITY</p3t>. A non-0 weight requires
-<p3t>SEQUENCE_QUALITY</p3t>; otherwise Primer3 reports an error
-for the record. See also
+<p3t>PRIMER_RIGHT_4_MIN_END_SEQ_QUALITY</p3t>. Without
+<p3t>SEQUENCE_QUALITY</p3t> the weight has no effect, and Primer3
+prints a warning (<p3t>PRIMER_WARNING</p3t>). See also
 <p3t>PRIMER_MIN_END_QUALITY</p3t>.</p>]]>
 	</description>
 </tag>

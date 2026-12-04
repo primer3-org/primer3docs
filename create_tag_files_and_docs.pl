@@ -231,28 +231,29 @@ print"end processing\n";
 ###########################
 sub changeP3PSettings() {
 	my %upVal;
+	# Primer3Plus differs from Primer3 only where it has a reason to.
+	# Since release 3.0.0 Primer3 uses the Primer3Plus values of
+	# PRIMER_EXPLAIN_FLAG, PRIMER_LIBERAL_BASE, the template mispriming
+	# limits and the 3' distances, and Primer3Plus uses the Primer3 value
+	# of PRIMER_MAX_END_STABILITY (4.2 suits the SantaLucia table; the
+	# former Primer3Plus value 9.0 had no effect with it). Values that
+	# differ only in notation (47.0 and 47.00) are not replaced.
 	$upVal{'PRIMER_PRODUCT_SIZE_RANGE'} = '501-600 601-700 401-500 701-850 851-1000 1001-1500 1501-3000 3001-5000 401-500 301-400 201-300 101-200 5001-7000 7001-10000 10001-20000';
-	$upVal{'PRIMER_ANNEALING_TEMP'} = '52.0';
-	$upVal{'PRIMER_EXPLAIN_FLAG'} = '1';
+	$upVal{'PRIMER_NUM_RETURN'} = '10';
 	$upVal{'PRIMER_FIRST_BASE_INDEX'} = '1';
-        $upVal{'PRIMER_SECONDARY_STRUCTURE_ALIGNMENT'} = '1';
-        $upVal{'PRIMER_NUM_RETURN'} = '10';
-	$upVal{'PRIMER_INTERNAL_MAX_HAIRPIN_TH'} = '47.00';
-	$upVal{'PRIMER_LIBERAL_BASE'} = '1';
-	$upVal{'PRIMER_MAX_END_STABILITY'} = '9.0';
-	$upVal{'PRIMER_MAX_HAIRPIN_TH'} = '47.00';
-	$upVal{'PRIMER_MAX_TEMPLATE_MISPRIMING'} = '12.00';
+	$upVal{'PRIMER_SECONDARY_STRUCTURE_ALIGNMENT'} = '1';
+	$upVal{'PRIMER_ANNEALING_TEMP'} = '52.0';
+	$upVal{'PRIMER_INTERNAL_REV_COMP_G_RICH'} = '1';
+	$upVal{'PRIMER_INTERNAL_NO_5_PRIME_G'} = '1';
+	# Used only with PRIMER_THERMODYNAMIC_TEMPLATE_ALIGNMENT=1:
 	$upVal{'PRIMER_MAX_TEMPLATE_MISPRIMING_TH'} = '47.00';
-	$upVal{'PRIMER_MIN_LEFT_THREE_PRIME_DISTANCE'} = '3';
-	$upVal{'PRIMER_MIN_RIGHT_THREE_PRIME_DISTANCE'} = '3';
-	$upVal{'PRIMER_PAIR_MAX_TEMPLATE_MISPRIMING'} = '24.00';
 	$upVal{'PRIMER_PAIR_MAX_TEMPLATE_MISPRIMING_TH'} = '47.00';
-	# Primer3 has no default for these ("not set"), but Primer3Plus
-	# sends every PRIMER_ tag, so it needs a value:
+	# Optimum that is used once a GC weight is set (Primer3: -1.0, not set):
 	$upVal{'PRIMER_OPT_GC_PERCENT'} = '50.0';
 	$upVal{'PRIMER_INTERNAL_OPT_GC_PERCENT'} = '50.0';
+	# Primer3 documents no value ("not set"), Primer3Plus needs one;
+	# 0 also means that there is no optimum:
 	$upVal{'PRIMER_PRODUCT_OPT_SIZE'} = '0';
-	$upVal{'PRIMER_PRODUCT_OPT_TM'} = '0.0';
 
 	print "Replace default values for P3P:\nUpdate in textblocks differencePrimer3vsPrimer3Plus\n";
 	my $p3_Vals = "Primer3 Values:\n";
@@ -286,6 +287,14 @@ sub getXmlRoot {
 	# Check the root element to be sure to have the right file
 	if ($rootName ne "primer3Doc") {
 		print "Error: $rootName of $file is not \"primer3Doc\"\n";
+		exit;
+	}
+
+	# Check the structure against the schema
+	my $schema = XML::LibXML::Schema->new(location => "primer3_doc_schema.xsd");
+	eval { $schema->validate($tree) };
+	if ($@) {
+		print "Error: $file does not match primer3_doc_schema.xsd:\n$@";
 		exit;
 	}
 	return $root;
@@ -480,7 +489,7 @@ sub createSettingsJson {
                 $tagName = get_node_content($tag_holder, "tagName");
 		$tagType = get_node_content($tag_holder, "dataType");
                 $dev_val = get_node_content($tag_holder, "default");
-		if ($dev_val eq "empty") {
+		if (($dev_val eq "empty") || ($dev_val eq "not set")) {
 			$dev_val = "";
 		}
 		if ($tagType =~ /"/) {

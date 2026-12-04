@@ -1,42 +1,77 @@
-<?xml version="1.0"?>
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Structure of the Primer3 documentation sources:
+    primer3_input_tags.xml, primer3_output_tags.xml, primer3_command_line.xml,
+    primer3plus_tags.xml (elements <tag>) and primer3_textblocks.xml
+    (elements <textBlock>).
+  The files use no namespace. create_tag_files_and_docs.pl validates every
+  file against this schema before it generates the documentation.
+-->
 <xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"
-	targetNamespace="http://primer3.org/"
-	xmlns="http://primer3.org/"
-	elementFormDefault="qualified">
+           elementFormDefault="qualified">
+
 <xs:element name="primer3Doc">
   <xs:complexType>
     <xs:sequence>
-	<xs:element name="textBlock" maxOccurs="unbounded" minOccurs="0">
-	  <xs:complexType>
-		<xs:sequence>
-		  <xs:element name="id" type="xs:string"/>
-		  <xs:element name="head" type="xs:string" minOccurs="0"/>
-		  <xs:element name="text" type="xs:string"/>
-		</xs:sequence>
-	  </xs:complexType>
-	</xs:element>
-	<xs:element name="tag" maxOccurs="unbounded" minOccurs="0">
-	  <xs:complexType>
-		<xs:sequence>
-		  <xs:element name="tagName" type="xs:string"/>
-			<xs:element name="oldTag" maxOccurs="unbounded" minOccurs="0">
-			  <xs:complexType>
-				<xs:sequence>
-				  <xs:element name="oldTagName" type="xs:string"/>
-				  <xs:element name="version" type="xs:string"/>
-				</xs:sequence>
-			  </xs:complexType>
-			</xs:element>
-		  <xs:element name="dataType" type="xs:string" minOccurs="0"/>
-		  <xs:element name="optional" type="xs:string" minOccurs="0"/>
-		  <xs:element name="min" type="xs:string" minOccurs="0"/>
-		  <xs:element name="max" type="xs:string" minOccurs="0"/>
-		  <xs:element name="default" type="xs:string" minOccurs="0"/>
-		  <xs:element name="description" type="xs:string"/>
-		</xs:sequence>
-	  </xs:complexType>
-	</xs:element>
-	</xs:sequence>
+      <xs:element name="textBlock" type="textBlockType"
+                  minOccurs="0" maxOccurs="unbounded"/>
+      <xs:element name="tag" type="tagType"
+                  minOccurs="0" maxOccurs="unbounded"/>
+    </xs:sequence>
+    <xs:attribute name="version" type="xs:string"/>
   </xs:complexType>
 </xs:element>
+
+<!-- A chapter. An empty head gives no chapter number and no TOC entry.
+     The text is HTML in a CDATA section. -->
+<xs:complexType name="textBlockType">
+  <xs:sequence>
+    <xs:element name="id" type="xs:string"/>
+    <xs:element name="head" type="xs:string" minOccurs="0"/>
+    <xs:element name="text" type="xs:string"/>
+  </xs:sequence>
+</xs:complexType>
+
+<!-- A tag or command line argument. Several tagName elements document
+     tags that share one description (for example PRIMER_LEFT_4_...,
+     PRIMER_RIGHT_4_... and PRIMER_PAIR_4_...). The description is HTML
+     in a CDATA section. -->
+<xs:complexType name="tagType">
+  <xs:sequence>
+    <xs:element name="tagName" type="tagNameType" maxOccurs="unbounded"/>
+    <xs:element name="oldTag" type="oldTagType"
+                minOccurs="0" maxOccurs="unbounded"/>
+    <xs:element name="dataType" type="xs:string" minOccurs="0"/>
+    <xs:element name="optional" type="yesNoType" minOccurs="0"/>
+    <xs:element name="min" type="xs:string" minOccurs="0"/>
+    <xs:element name="max" type="xs:string" minOccurs="0"/>
+    <xs:element name="default" type="xs:string" minOccurs="0"/>
+    <xs:element name="description" type="xs:string"/>
+  </xs:sequence>
+</xs:complexType>
+
+<!-- Command line arguments mark placeholders in italics,
+     for example the file_path of the argument output=file_path. -->
+<xs:complexType name="tagNameType" mixed="true">
+  <xs:sequence>
+    <xs:element name="i" type="xs:string" minOccurs="0" maxOccurs="unbounded"/>
+  </xs:sequence>
+</xs:complexType>
+
+<!-- A former name of the tag and the version in which it was retired. -->
+<xs:complexType name="oldTagType">
+  <xs:sequence>
+    <xs:element name="oldTagName" type="xs:string"/>
+    <xs:element name="version" type="xs:string"/>
+  </xs:sequence>
+</xs:complexType>
+
+<!-- Output tags: Y marks a tag that is not always printed. -->
+<xs:simpleType name="yesNoType">
+  <xs:restriction base="xs:string">
+    <xs:enumeration value="Y"/>
+    <xs:enumeration value="N"/>
+  </xs:restriction>
+</xs:simpleType>
+
 </xs:schema>

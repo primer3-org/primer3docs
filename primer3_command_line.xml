@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<primer3Doc version="1.0">
+<primer3Doc version="1.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="primer3_doc_schema.xsd">
 <!--
 Copyright (c) 1996,1997,1998,1999,2000,2001,2004,2006,2007,2008
               2009,2010,2011,2012
@@ -58,13 +58,42 @@ query Primer3 for its version.</p>]]>
 </tag>
 
 <tag>
+	<tagName>--help</tagName>
+	<description>
+<![CDATA[<p>With this argument primer3_core prints a short usage message
+on stdout and exits with exit status 0. -h is accepted as an
+abbreviation. The other programs (ntthal, ntdpal, oligotm,
+amplicon3_core and primer3_masker) also accept --help, and -h; only in
+ntdpal -h keeps its meaning and selects a different scoring matrix.</p>]]>
+	</description>
+</tag>
+
+<tag>
+	<tagName>--version</tagName>
+	<description>
+<![CDATA[<p>With this argument primer3_core prints one line with the
+program name and the release number, for example "primer3_core
+(primer3 release 2.6.1)", on stdout and exits with exit status 0.
+-v is accepted as an abbreviation. The other programs (ntthal, ntdpal,
+oligotm, amplicon3_core and primer3_masker) also accept --version and
+-v.</p>]]>
+	</description>
+</tag>
+
+<tag>
 	<tagName>--default_version=<i>n</i></tagName>
 	<description>
-<![CDATA[<p><i>n</i>=2 is the default, and directs primer3_core
-to use the latest default values (the ones documented here).
-<i>n</i>=1 directs primer3_core to use defaults from version
-2.2.3 and before.
-</p>]]>
+<![CDATA[<p><i>n</i>=2 is the default and the only value that is
+accepted. It directs primer3_core to use the default values documented
+here. Since release 3.0.0 these are no longer the defaults of releases
+2.3.0 to 2.6.1; the settings file
+settings_files/primer3_v2_6_1_default_settings.txt restores those.
+<i>n</i>=1, the defaults from version 2.2.3 and before, was removed in
+release 3.0.0 and is an invalid command line (exit status 1). The
+settings file settings_files/primer3_v2_6_1_input_v1.txt restores these
+defaults (see <a href="#changesFrom2.2.3">"CHANGES FROM VERSION
+2.2.3"</a>). The option is no longer listed in the usage message; it is
+kept so that old scripts still run.</p>]]>
 	</description>
 </tag>
 

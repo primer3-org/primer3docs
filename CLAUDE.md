@@ -19,7 +19,7 @@ There are no tests. To check a change, regenerate and diff `script_output/` agai
 
 ## Sources → outputs
 
-Inputs (all must have root element `primer3Doc`; the structure is described in `primer3_doc_schema.xsd`):
+Inputs (all must have root element `primer3Doc` and match `primer3_doc_schema.xsd`; the generator validates each file against it and stops on the first error):
 - `primer3_input_tags.xml`: input tags (`<tag>` with `tagName`, optional `oldTag`/`oldTagName`+`version`, `dataType`, `default`, `description`). The comment at the top of the file shows a template tag.
 - `primer3_output_tags.xml`: output tags (uses `optional` = `Y` to mark with `(*)`).
 - `primer3_command_line.xml`: `primer3_core` command-line flags.
@@ -40,11 +40,12 @@ Outputs in `script_output/` and where they are copied:
 - **Chapter order** for each output is set by the arrays `@textblocksOrder` (manual), `@textblocksPrimer3WebHelp` and `@textblocksPrimer3PlusHelp`. A new textblock appears only after its id is added to the relevant array. Textblocks with an empty `head` get no chapter number or TOC entry.
 - **Tag sections are injected after specific textblock ids**: `commandLineTags` (CLI flags), `sequenceTags` (`SEQUENCE_*` table and descriptions), `globalTags` (`PRIMER_*`), `programTags` (`P3_*`), `p3pTags` (`P3P_*`, Primer3Plus only), `outputTags` (all output tags). Input tags are routed to a section **by name prefix**, so the prefix decides where a new tag is documented.
 - **Markup in descriptions/text** (inside CDATA): `<p3t>TAG</p3t>` becomes an anchor link to that tag, `<link>url</link>` becomes an external link, and `<br />` becomes `<br>`. Every tag heading is an anchor named after the tag.
-- **Primer3Plus defaults differ from Primer3 defaults.** `changeP3PSettings()` overwrites the `default` of selected input tags (the `%upVal` hash) in memory. It runs *after* the manual, web help and tags_list are generated and *before* the Primer3Plus help and `default_settings.json`, so the call order in the main section matters. When you change `%upVal`, also update the `differencePrimer3vsPrimer3Plus` textblock by hand. The script prints the old and new values to help with this.
-- `default_settings.json` maps each tag to `[default, dataType]` ("empty" becomes ""), adds an old→new tag `replace` map, and appends the hard-coded server settings/mispriming library list from `attach_to_p3p_json()`. Double quotes in `default`/`dataType` are stripped, and the script prints a warning when it does this.
+- **Primer3Plus defaults differ from Primer3 defaults.** `changeP3PSettings()` overwrites the `default` of selected input tags (the `%upVal` hash) in memory. It runs *after* the manual, web help and tags_list are generated and *before* the Primer3Plus help and `default_settings.json`, so the call order in the main section matters. Keep only real differences in `%upVal` (not values that equal the Primer3 default or differ only in notation). When you change `%upVal`, also update the two lists in the `differencePrimer3vsPrimer3Plus` textblock by hand; they use the order and values that the script prints.
+- `default_settings.json` maps each tag to `[default, dataType]` ("empty" and "not set" become ""), adds an old→new tag `replace` map, and appends the hard-coded server settings/mispriming library list from `attach_to_p3p_json()`. Double quotes in `default`/`dataType` are stripped, and the script prints a warning when it does this.
 - Each of the three HTML outputs repeats the same assembly loop (manual, Primer3Web, Primer3Plus). A change to how sections render usually has to be made in all three functions.
 
 ## Conventions
 
+- Refer to other chapters by their title (for example `see "GENERAL THOUGHTS ON PRIMER BINDING"`), never by number: the three HTML outputs contain different chapters, so the numbers differ.
 - Tag names are part of Primer3's I/O format and other tools parse them. When renaming a tag, keep the old name as an `<oldTag>` entry with the version it was retired in, so the `replace` map and the migration docs stay correct.
 - The README mentions `primer3_tag_definitions.xml` and a `reference_docs/` folder. Neither exists; the input tag file is `primer3_input_tags.xml`.

@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<primer3Doc version="1.0">
+<primer3Doc version="1.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="primer3_doc_schema.xsd">
 <!--
 Copyright (c) 1996 - 2022
 Whitehead Institute for Biomedical Research, Steve Rozen
@@ -724,9 +724,10 @@ and 2.2 above:<br />
 oligos were calculated for other conditions than the primers.)<br />
 <br />
 2.4. To make old defaults easily accessible, we added a command line
-argument, --default_version=1, which directs primer3_core to use the
-old defaults. --default_version=2 directs primer3_core to use the new
-defaults.  The default is --default_version=2.<br />
+argument, --default_version=1, which directed primer3_core to use the
+old defaults. It was removed in release 3.0.0: primer3_core always uses
+the new defaults, and --default_version=2 is still accepted. How to get
+the old defaults is described below.<br />
 <br />
 2.5. The parameters used by the thermodynamic approach
 (<p3t>PRIMER_THERMODYNAMIC_OLIGO_ALIGNMENT</p3t>=1) are compiled into the
@@ -742,37 +743,9 @@ replace the built-in parameters by the files in a directory.<br />
 <br />
 (0 is almost always the the behavior one wants.)<br />
 <br />
-2.7. To get the behavior of -default_version=1 when -default_version=2
-set the following:<br />
-<br />
-<p3t>PRIMER_TM_FORMULA</p3t>=0<br />
-<p3t>PRIMER_SALT_CORRECTIONS</p3t>=0<br />
-<p3t>PRIMER_THERMODYNAMIC_OLIGO_ALIGNMENT</p3t>=0<br />
-<p3t>PRIMER_THERMODYNAMIC_TEMPLATE_ALIGNMENT</p3t>=0<br />
-<p3t>PRIMER_SALT_DIVALENT</p3t>=0.0<br />
-<p3t>PRIMER_DNTP_CONC</p3t>=0.0<br />
-<p3t>PRIMER_INTERNAL_SALT_DIVALENT</p3t>=0.0<br />
-<p3t>PRIMER_INTERNAL_DNTP_CONC</p3t>=0.0<br />
-<p3t>PRIMER_INTERNAL_MIN_TM</p3t>=57.0<br />
-<p3t>PRIMER_INTERNAL_OPT_TM</p3t>=60.0<br />
-<p3t>PRIMER_INTERNAL_MAX_TM</p3t>=63.0<br />
-<p3t>PRIMER_LIB_AMBIGUITY_CODES_CONSENSUS</p3t>=1<br />
-<br />
-2.8. To get the behavior of -default_version=2 when -default_version=1
-set the following:<br />
-<br />
-<p3t>PRIMER_TM_FORMULA</p3t>=1<br />
-<p3t>PRIMER_SALT_CORRECTIONS</p3t>=1<br />
-<p3t>PRIMER_THERMODYNAMIC_OLIGO_ALIGNMENT</p3t>=1<br />
-<p3t>PRIMER_THERMODYNAMIC_TEMPLATE_ALIGNMENT</p3t>=0<br />
-<p3t>PRIMER_SALT_DIVALENT</p3t>=1.5<br />
-<p3t>PRIMER_DNTP_CONC</p3t>=0.6<br />
-<p3t>PRIMER_INTERNAL_SALT_DIVALENT</p3t>=1.5<br />
-<p3t>PRIMER_INTERNAL_DNTP_CONC</p3t>=0.6<br />
-<p3t>PRIMER_INTERNAL_MIN_TM</p3t>=63.0<br />
-<p3t>PRIMER_INTERNAL_OPT_TM</p3t>=66.0<br />
-<p3t>PRIMER_INTERNAL_MAX_TM</p3t>=69.0<br />
-<p3t>PRIMER_LIB_AMBIGUITY_CODES_CONSENSUS</p3t>=0<br />
+2.7. To get the old defaults (the former --default_version=1), load
+the settings file settings_files/primer3_v2_6_1_input_v1.txt with
+--p3_settings_file.<br />
 <br />
 3. We changed the NULL value for SEQUENCE_FORCE_{LEFT,RIGHT}_START_END to
 -1000000, and made it an error to select <p3t>PRIMER_FIRST_BASE_INDEX</p3t> &lt;=
@@ -879,61 +852,48 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
         <text>
 <![CDATA[<p>Primer3Plus is a web interface to Primer3, so if you pick
 primers with Primer3Plus, it will collect and reformat your input, run
-the command line tool Primer3, collet and reformat it's output and
+the command line tool Primer3, collect and reformat its output and
 display it to you.<br />
 In principle, both tools would give you the same output. In practice,
-the default settings ob both tools differ. While Primer3 default
-settings are usually kept for backward compatibility, the Primer3Plus
-default settings are adapted for regular wetlab use.</p>
+the default settings of both tools differ. Primer3 default settings
+were long kept for backward compatibility; release 3.0.0 took over
+several Primer3Plus values (the template mispriming limits, the 3'
+distances, <p3t>PRIMER_EXPLAIN_FLAG</p3t> and
+<p3t>PRIMER_LIBERAL_BASE</p3t>), and Primer3Plus took over the new
+limit for the 3' end stability (<p3t>PRIMER_MAX_END_STABILITY</p3t>).
+The Primer3Plus default settings are adapted for regular wetlab use.
+They differ from the Primer3 default settings in these values:</p>
 <h4>Primer3 Values:</h4>
 <pre>
-  PRIMER_PRODUCT_SIZE_RANGE=100-300
-  PRIMER_SECONDARY_STRUCTURE_ALIGNMENT=0
   PRIMER_NUM_RETURN=5
+  PRIMER_PRODUCT_SIZE_RANGE=100-300
+  PRIMER_PRODUCT_OPT_SIZE=
+  PRIMER_OPT_GC_PERCENT=-1.0
+  PRIMER_INTERNAL_OPT_GC_PERCENT=-1.0
   PRIMER_INTERNAL_REV_COMP_G_RICH=0
   PRIMER_INTERNAL_NO_5_PRIME_G=0
-  PRIMER_MAX_HAIRPIN_TH=47.0
-  PRIMER_INTERNAL_MAX_HAIRPIN_TH=47.0
-  PRIMER_MAX_END_STABILITY=100.0
-  PRIMER_MIN_LEFT_THREE_PRIME_DISTANCE=-1
-  PRIMER_MIN_RIGHT_THREE_PRIME_DISTANCE=-1
-  PRIMER_EXPLAIN_FLAG=0
-  PRIMER_LIBERAL_BASE=0
+  PRIMER_SECONDARY_STRUCTURE_ALIGNMENT=0
+  PRIMER_ANNEALING_TEMP=-10.0
   PRIMER_FIRST_BASE_INDEX=0
-  PRIMER_MAX_TEMPLATE_MISPRIMING=-100.00
   PRIMER_MAX_TEMPLATE_MISPRIMING_TH=-100.00
-  PRIMER_PAIR_MAX_TEMPLATE_MISPRIMING=-100.00
   PRIMER_PAIR_MAX_TEMPLATE_MISPRIMING_TH=-100.00
-  PRIMER_OPT_GC_PERCENT=not set
-  PRIMER_INTERNAL_OPT_GC_PERCENT=not set
-  PRIMER_PRODUCT_OPT_SIZE=not set
-  PRIMER_PRODUCT_OPT_TM=not set
 </pre>
 <h4>Primer3Plus Values:</h4>
 <pre>
+  PRIMER_NUM_RETURN=10
   PRIMER_PRODUCT_SIZE_RANGE=501-600 601-700 401-500 701-850 851-1000 1001-1500
                             1501-3000 3001-5000 401-500 301-400 201-300
                             101-200 5001-7000 7001-10000 10001-20000
-  PRIMER_SECONDARY_STRUCTURE_ALIGNMENT=1
-  PRIMER_NUM_RETURN=10
-  PRIMER_INTERNAL_REV_COMP_G_RICH=1
-  PRIMER_INTERNAL_NO_5_PRIME_G=1
-  PRIMER_MAX_HAIRPIN_TH=47.00
-  PRIMER_INTERNAL_MAX_HAIRPIN_TH=47.00
-  PRIMER_MAX_END_STABILITY=9.0
-  PRIMER_MIN_LEFT_THREE_PRIME_DISTANCE=3
-  PRIMER_MIN_RIGHT_THREE_PRIME_DISTANCE=3
-  PRIMER_EXPLAIN_FLAG=1
-  PRIMER_LIBERAL_BASE=1
-  PRIMER_FIRST_BASE_INDEX=1
-  PRIMER_MAX_TEMPLATE_MISPRIMING=12.00
-  PRIMER_MAX_TEMPLATE_MISPRIMING_TH=47.00
-  PRIMER_PAIR_MAX_TEMPLATE_MISPRIMING=24.00
-  PRIMER_PAIR_MAX_TEMPLATE_MISPRIMING_TH=47.00
+  PRIMER_PRODUCT_OPT_SIZE=0
   PRIMER_OPT_GC_PERCENT=50.0
   PRIMER_INTERNAL_OPT_GC_PERCENT=50.0
-  PRIMER_PRODUCT_OPT_SIZE=0
-  PRIMER_PRODUCT_OPT_TM=0.0
+  PRIMER_INTERNAL_REV_COMP_G_RICH=1
+  PRIMER_INTERNAL_NO_5_PRIME_G=1
+  PRIMER_SECONDARY_STRUCTURE_ALIGNMENT=1
+  PRIMER_ANNEALING_TEMP=52.0
+  PRIMER_FIRST_BASE_INDEX=1
+  PRIMER_MAX_TEMPLATE_MISPRIMING_TH=47.00
+  PRIMER_PAIR_MAX_TEMPLATE_MISPRIMING_TH=47.00
 </pre>]]>
         </text>
 </textBlock>
@@ -1112,7 +1072,14 @@ you wish to pick primers.  If necessary you can also allow an N
 in your primer and use an oligo mixture containing all four bases
 at that position.<br />
 <br />
-Try setting the <p3t>PRIMER_EXPLAIN_FLAG</p3t> input tag.</p>]]>
+Look at <p3t>PRIMER_LEFT_EXPLAIN</p3t>, <p3t>PRIMER_RIGHT_EXPLAIN</p3t>,
+<p3t>PRIMER_INTERNAL_EXPLAIN</p3t> and <p3t>PRIMER_PAIR_EXPLAIN</p3t> in
+the output (<p3t>PRIMER_EXPLAIN_FLAG</p3t> is 1 by default): they count
+the oligos and pairs that were rejected and the reasons. Since release
+3.0.0 the 3' end stability (<p3t>PRIMER_MAX_END_STABILITY</p3t>) and
+template mispriming (<p3t>PRIMER_MAX_TEMPLATE_MISPRIMING</p3t>,
+<p3t>PRIMER_PAIR_MAX_TEMPLATE_MISPRIMING</p3t>) are checked by
+default.</p>]]>
 	</text>
 </textBlock>
 <textBlock>
@@ -1192,7 +1159,21 @@ Boulder-IO input, but only lines that begin with "PRIMER_" or
 "P3_FILE_ID" are read; all other lines (for example "SEQUENCE_"
 tags) are ignored. The file also
 has to be terminated with a single "=". There can be only one
-input per file.</p>]]>
+input per file.<br />
+<br />
+The directory settings_files of the Primer3 distribution contains
+example settings files. Each lists all tags in the order of this
+manual, so diff shows how two of them differ; a tag that is not set by
+default has an empty value. Only
+<p3t>PRIMER_MIN_THREE_PRIME_DISTANCE</p3t>, which cannot be used
+together with the three tags it sets, is named in a line that begins
+with #, which is not read. primer3_v2_6_1_input_v1.txt,
+primer3_v2_6_1_default_settings.txt and
+primer3_v3_0_0_default_settings.txt hold the defaults of release 2.2.3
+and before (the former --default_version=1), of releases 2.3.0 to
+2.6.1 and of release 3.0.0. Loaded with --p3_settings_file, the first
+two restore the old defaults; the third can be the starting point for
+an own settings file.</p>]]>
 	</text>
 </textBlock>
 <textBlock>
@@ -1212,11 +1193,8 @@ that differ from those of the PCR primers. By default they are
 treated as part of the same reaction as the primers: the salt, dNTP
 and DNA concentrations have the same defaults as for the primers, and
 the default melting temperature window lies above the one of the
-primers (see <p3t>PRIMER_INTERNAL_OPT_TM</p3t>). With
---default_version=1 the old defaults are used: primers and internal
-oligos both without divalent cations and dNTPs and with the same
-melting temperature window. If internal oligos are picked together
-with primers, Primer3 prints a warning if the salt, DMSO or formamide
+primers (see <p3t>PRIMER_INTERNAL_OPT_TM</p3t>). If internal oligos
+are picked together with primers, Primer3 prints a warning if the salt, DMSO or formamide
 settings of the internal oligos differ from those of the primers.
 <br /></p>]]>
 	</text>
@@ -1283,8 +1261,9 @@ This document lists the input tags that Primer3 recognizes.
 Primer3 echos and ignores any tags it does not recognize, unless
 the --strict_tags flag is set on the command line, in which case
 Primer3 prints an error in the <p3t>PRIMER_ERROR</p3t> output tag (see
-below), and prints additional information on stdout; this option
-can be useful for debugging systems that incorporate Primer3.<br />
+below), prints additional information on stderr and stops with exit
+status 4 without reading further records; this option can be useful
+for debugging systems that incorporate Primer3.<br />
 <br />
 Except for tags with the type "interval list" each tag should only
 appear ONCE in any given input record.  This restriction is
@@ -1319,10 +1298,14 @@ $ unzip primer3-&lt;release&gt;.tar.gz<br />
 $ tar xvf primer3-&lt;release&gt;.tar<br />
 $ cd primer3-&lt;release&gt;/src<br />
 <br />
-If you do not use gcc, then you will probably have
-to modify the makefile to
-use your (ANSI) C compiler with the compile
-and link flags it understands.<br />
+If you do not use gcc and g++, name your C and C++ compilers on the
+command line instead of editing the Makefile, for example:<br />
+<br />
+$ make CC=clang CXX=clang++ all<br />
+<br />
+Further compiler and linker options can be set in CPPFLAGS, CFLAGS,
+CXXFLAGS and LDFLAGS, in the environment or on the command line; the
+Makefile adds them after its own options.<br />
 <br />
 $ make all<br />
 <br />
@@ -1606,7 +1589,7 @@ web interfaces (distributed separately).<br />
 <br />
 The command line for Primer3 is:<br />
 <br />
-primer3_core [ --format_output ] [ --default_version=1|--default_version=2 ] [ --io_version=4 ] [ --p3_settings_file=&lt;file_path&gt; ] [ --echo_settings_file ] [ --strict_tags ] [ --output=&lt;file_path&gt; ] [ --error=&lt;file_path&gt; ] [ input_file ] <br />
+primer3_core [ --format_output ] [ --p3_settings_file=&lt;file_path&gt; ] [ --echo_settings_file ] [ --strict_tags ] [ --output=&lt;file_path&gt; ] [ --error=&lt;file_path&gt; ] [ --help ] [ --version ] [ input_file ] <br />
 <br />
 A complete list of valid command line arguments can be found in
 COMMAND LINE ARGUMENTS below.<br />
@@ -2182,6 +2165,25 @@ difference, with m = 4 * x + 1 + sqrt( 8 * x + 1 ):</p>
    frac = 4 * x / m                                               | insert m
    frac = 4 * x / [ 4 * x + 1 + sqrt( 8 * x + 1 ) ]
 </pre>
+<p>This form still fails for extreme values of x. If K is larger than
+the largest number a computer can store (about 1.8 * 10 ^ 308), x is
+infinite, and 4 * x / m divides infinity by infinity. Primer3
+therefore divides numerator and denominator by x and uses
+z = 1 / x:</p>
+<pre>
+   frac = 4 * x / [ 4 * x + 1 + sqrt( 8 * x + 1 ) ]           | numerator and denominator / x
+   frac = 4 / [ 4 + 1 / x + sqrt( 8 * x + 1 ) / x ]           | x > 0, so x = sqrt( x ^ 2 )
+   frac = 4 / [ 4 + 1 / x + sqrt( ( 8 * x + 1 ) / x ^ 2 ) ]   | split the fraction under the root
+   frac = 4 / [ 4 + 1 / x + sqrt( 8 / x + 1 / x ^ 2 ) ]       | insert z = 1 / x
+   frac = 4 / [ 4 + z + sqrt( 8 * z + z ^ 2 ) ]               | factor out z
+   frac = 4 / [ 4 + z + sqrt( z * ( z + 8 ) ) ]               | sqrt( a * b ) = sqrt( a ) * sqrt( b )
+   frac = 4 / [ 4 + z + sqrt( z ) * sqrt( z + 8 ) ]
+</pre>
+<p>For an infinite x, z is 0 and frac is 1. The square root is taken
+of both factors separately, because for a very small x the product
+z * ( z + 8 ) would be too large for the computer. Primer3 calculates
+the fraction bound in this last form. It gives the same values as
+4 * x / m, which is used below because it is easier to read.</p>
 <p>At the melting temperature half of the primers are bound. With
 frac = 0.5 the equation ( 1 - frac ) ^ 2 = frac / ( 2 * x ) becomes
 0.25 = 0.25 / x, so x = 1 and K = 4 / C. Inserting K from above,
@@ -2315,10 +2317,13 @@ records.</p>]]>
 	<head>SYSTEM REQUIREMENTS</head>
 	<text>
 <![CDATA[<p>Please see <link>https://github.com/primer3-org/primer3</link> for up-to-date
-information.  Primer3 should compile on any system using with an
-ANSI C compiler like Linux/Unix, MacOS 10 or MS Windows.  The
-Makefile will probably need to be modified for compilation with
-C compilers other than gcc.
+information.  Primer3 needs a C compiler for C99 and a C++ compiler
+for C++11, for example gcc and g++. With these it should compile on
+any system, such as Linux/Unix, macOS or MS Windows (with MinGW, see
+<a href="#installWindows">"INSTALLATION INSTRUCTIONS - WINDOWS"</a>).
+With compilers other than gcc and g++, set CC and CXX instead of
+editing the Makefile (see
+<a href="#installLinux">"INSTALLATION INSTRUCTIONS - UNIX/LINUX"</a>).
 </p>]]>
 	</text>
 </textBlock>
@@ -2349,11 +2354,8 @@ that differ from those of the PCR primers. By default they are
 treated as part of the same reaction as the primers: the salt, dNTP
 and DNA concentrations have the same defaults as for the primers, and
 the default melting temperature window lies above the one of the
-primers (see <p3t>PRIMER_INTERNAL_OPT_TM</p3t>). With
---default_version=1 the old defaults are used: primers and internal
-oligos both without divalent cations and dNTPs and with the same
-melting temperature window. If internal oligos are picked together
-with primers, Primer3 prints a warning if the salt, DMSO or formamide
+primers (see <p3t>PRIMER_INTERNAL_OPT_TM</p3t>). If internal oligos
+are picked together with primers, Primer3 prints a warning if the salt, DMSO or formamide
 settings of the internal oligos differ from those of the primers.</p>]]>
 	</text>
 </textBlock>
